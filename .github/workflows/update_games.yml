@@ -363,7 +363,7 @@ jobs:
                   short_desc = forced_info.get('_custom_desc') if forced_info and forced_info.get('_custom_desc') else (raw_desc.strip().split('。')[0] if raw_desc else "福利放送中，建议立即入库体验")
                   thumbnail = forced_info.get('_custom_thumb') if forced_info and forced_info.get('_custom_thumb') else d.get('header_image', f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{app_id}/header.jpg")
 
-                  if end_date == "N/A": end_date = "限免进行中"
+                  if end_date == "N/A" and not forced_info: end_date = "限免进行中"
 
                   return {
                       "status": "valid", "type": game_type,
