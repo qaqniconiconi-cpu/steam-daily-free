@@ -2077,5 +2077,23 @@
       "type": "to_paid",
       "_is_forced": true
     }
+  },
+  "204450": {
+    "status": "valid",
+    "type": "100_off",
+    "details": {
+      "steam_id": "204450",
+      "zh_title": "Call of Juarez: Gunslinger",
+      "thumbnail": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/204450/header.jpg?t=1794323968",
+      "short_description": "从金矿的尘土到酒馆的泥土，《Call of Juarez® Gunslinger》是对狂野西部轶事致敬的作品",
+      "end_date": "2026-12-11T17:00:00Z",
+      "platform": "Steam",
+      "original_price": "¥ 50.00",
+      "title_url": "",
+      "button_url": "",
+      "sort_order": "",
+      "type": "100_off",
+      "_is_forced": false
+    }
   }
 }
