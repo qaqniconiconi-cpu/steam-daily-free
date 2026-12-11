@@ -1135,7 +1135,8 @@ jobs:
               steam_deals = fetch_steam_deals()
               if not steam_deals:
                   raise RuntimeError("Steam 特惠抓取结果为空，停止上传以保留线上 deals.json")
-              steam_deals = [item for item in steam_deals if not item_is_blacklisted(item)]
+              # Apply the publishing limit after removing blocked games.
+              steam_deals = [item for item in steam_deals if not item_is_blacklisted(item)][:500]
 
               try:
                   seo_old_games = normalize_api_payload(fetch_old_data("games.json"))
