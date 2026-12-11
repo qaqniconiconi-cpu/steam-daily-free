@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="google-site-verification" content="CzzrDAGbxOrdMyc1Bx9RDeB5RQZJVsCZDnV-u66wrlo" />    
-    <title>今日喜加一｜Steam、Epic 免费游戏白嫖 - 外星仔</title>
+    <title>喜加一 | 最新喜加一与折扣 Steam &amp; Epic - 外星仔加速器</title>
     <meta name="description" content="查看今日喜加一与免费游戏白嫖活动：汇总 Steam、Epic 限时免费领取活动、截止时间与官方入口，区分永久入库和免费试玩，定时更新。">
     <meta name="keywords" content="喜加一,免费游戏白嫖,今日喜加一,Steam喜加一,Epic限免,免费游戏领取">
     <meta name="author" content="星宇宙（上海）智能科技有限公司">
@@ -12,18 +12,20 @@
     <link rel="canonical" href="https://www.et001.com/gameguide/freegametest.html">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="外星仔加速器">
-    <meta property="og:title" content="今日喜加一｜Steam、Epic 免费游戏白嫖">
+    <meta property="og:title" content="喜加一 | 最新喜加一与折扣 Steam &amp; Epic - 外星仔加速器">
     <meta property="og:description" content="查看 Steam 与 Epic 当前可领的免费游戏、截止时间和官方入口，分清永久入库与免费试玩。">
     <meta property="og:url" content="https://www.et001.com/gameguide/freegametest.html">
     <meta property="og:image" content="https://img.et-cdn.com/game/12a1e9541e694e589640dc27f058968e.png">
     <meta property="og:image:alt" content="Steam 与 Epic 今日免费游戏领取情报">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="今日喜加一｜Steam、Epic 免费游戏白嫖">
+    <meta name="twitter:title" content="喜加一 | 最新喜加一与折扣 Steam &amp; Epic - 外星仔加速器">
     <meta name="twitter:description" content="查看 Steam 与 Epic 当前可领的免费游戏、截止时间和官方入口，分清永久入库与免费试玩。">
     <meta name="twitter:image" content="https://img.et-cdn.com/game/12a1e9541e694e589640dc27f058968e.png">
     <link rel="preconnect" href="https://system.et-api.com" crossorigin>
     <link rel="preconnect" href="https://shared.akamai.steamstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdn.simpleicons.org" crossorigin>
+    <script defer src="https://umami.xyz.fun/script.js" data-website-id="d0cacf8a-336a-4488-9afd-0a42745e78b1"></script>
+    <script defer src="https://umami.xyz.fun/recorder.js" data-website-id="d0cacf8a-336a-4488-9afd-0a42745e78b1"></script>
     <script defer src="https://file.et-cdn.com/upd/tailwindcss.js"></script>
     <script defer src="https://file.et-cdn.com/upd/react.production.min.js"></script>
     <script defer src="https://file.et-cdn.com/upd/react-dom.production.min.js"></script>
@@ -80,7 +82,7 @@
                         "@type": "CollectionPage",
                         "@id": "https://www.et001.com/gameguide/freegametest.html#webpage",
                         "url": "https://www.et001.com/gameguide/freegametest.html",
-                        "name": "今日喜加一与免费游戏白嫖领取",
+                        "name": "喜加一 | 最新喜加一与折扣 Steam & Epic - 外星仔加速器",
                         "description": "汇总 Steam、Epic 当前可领的免费游戏、截止时间和官方入口，区分永久入库与免费试玩。",
                         "isPartOf": {
                                 "@id": "https://www.et001.com/#website"
@@ -343,7 +345,7 @@
         .stm-zone { position: absolute; top: 0; bottom: 0; z-index: 20; cursor: pointer; }
         .stm-media { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
         .stm-media-item { position: absolute; inset: 0; opacity: 0; transition: opacity 0.15s ease; }
-        .stm-media-item img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+        .stm-media-item img { width: 100%; height: 100%; object-fit: contain; object-position: center; display: block; }
         
         .stm-inds { position: absolute; bottom: 6px; left: 0; right: 0; display: flex; justify-content: center; gap: 4px; z-index: 30; pointer-events: none; opacity: 0; transition: opacity 0.3s ease; }
         .stm-scrubber:hover .stm-inds { opacity: 1; }
@@ -608,7 +610,7 @@
             <div class="group mb-8">
                 <p class="mb-3 text-xs font-bold tracking-[0.18em] text-[#9F70FA]">最新免费游戏实时更新</p>
                 <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight">
-                    今日喜加一 <span class="text-[#9F70FA]">·</span> 免费游戏白嫖
+                    Steam喜加一 <span class="text-[#9F70FA]">|</span> 史低折扣
                 </h1>
             </div>
 
@@ -988,27 +990,56 @@
       const now = Date.now();
       if (status === 'upcoming') {
           // 兼容手工配置：如果没有 start_date，就用后台填的 end_date 算
-          const targetDate = (startDateStr && startDateStr !== 'N/A') ? startDateStr : dateStr;
-          if (targetDate && targetDate !== 'N/A') {
-              const diffMs = new Date(targetDate).getTime() - now;
+          const start = Date.parse(startDateStr || '');
+          const target = Number.isFinite(start) ? start : Date.parse(dateStr || '');
+          if (Number.isFinite(target)) {
+              const diffMs = target - now;
               if (diffMs <= 0) return '即将开始';
               const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
               const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
               if (days > 0) return ` ${days} 天后开始`;
               return ` ${hours} 小时后开始`;
           }
-          return '即将开始'; 
+          return '暂无截止日期';
       }
 
-      if (!dateStr || dateStr === 'N/A') return null;
+      const target = Date.parse(dateStr || '');
+      if (!Number.isFinite(target)) return '暂无截止日期';
       const isToPaid = status === 'to_paid';
-      const diffMs = new Date(dateStr).getTime() - now;
+      const diffMs = target - now;
       if (diffMs <= 0) return isToPaid ? '即将转付费' : '限免即将结束';
       const days = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
       const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
       if (diffMs >= 1000 * 60 * 60 * 24) return isToPaid ? ` ${days} 天后转付费` : ` ${days} 天后结束`;
       return isToPaid ? ` ${hours} 小时后转付费` : ` ${hours} 小时后结束`;
     };
+
+    const gameCategoryRank = (game = {}, status = game.type) => {
+      if (status === 'upcoming' || game.type === 'upcoming' || game.is_upcoming) return 3;
+      if (status === 'to_paid' || game.type === 'to_paid') return 1;
+      const title = String(game.zh_title || game.name || game.title || '');
+      const isDlc = game.is_dlc === true || game.content_type === 'dlc' || /\bDLC\b|下载内容/i.test(title);
+      return isDlc ? 2 : 0;
+    };
+
+    const toPaidDescription = (game = {}) => {
+      const target = Date.parse(game.conversion_date || game.end_date || '');
+      if (!Number.isFinite(target)) return '即将转付费';
+      const beijing = new Date(target + 8 * 60 * 60 * 1000);
+      return `${beijing.getUTCMonth() + 1}月${beijing.getUTCDate()}日转付费`;
+    };
+
+    const sortGameEntries = (list) => [...list].sort((a, b) => {
+      const category = gameCategoryRank(a.game, a.status) - gameCategoryRank(b.game, b.status);
+      if (category) return category;
+      const order = (game) => {
+        const raw = game.sort_order ?? game.order ?? game.rank;
+        const value = raw === '' || raw == null ? NaN : Number(raw);
+        return Number.isFinite(value) ? value : 999999;
+      };
+      const manual = order(a.game) - order(b.game);
+      return manual || String(a.game.zh_title || a.game.name || '').localeCompare(String(b.game.zh_title || b.game.name || ''), 'zh-CN');
+    });
 
     // 💡 优化 3：使用 React.memo 避免父组件状态变更时，未发生数据改变的卡片无意义重渲染
     const GameCard = React.memo(function GameCard({ game, status, onClaim, colorTheme }) {
@@ -1048,9 +1079,11 @@
 
         const platformName = isSteam ? 'Steam' : (isEpic ? 'Epic' : (game.platform || '外部网页'));
 
-        const badgeLabel = isUpcoming ? "即将到来" : "限免喜加一";
+        const badgeLabel = isUpcoming ? "即将到来" : (status === 'to_paid' ? "即将转付费" : "限免喜加一");
         const titleZh = game.zh_title || game.title || game.name || "";
+        const description = status === 'to_paid' ? toPaidDescription(game) : (game.short_description || "限时免费福利，点击查看详情。");
         let timeLabelStr = formatTimeLabel(game.end_date, status, game.start_date);
+        if (status === 'to_paid' && timeLabelStr === description) timeLabelStr = null;
 
         // 格式化价格数据
         const formatPrice = (price) => {
@@ -1138,7 +1171,7 @@
                             {titleZh}
                         </a>
                         <p className="text-[12px] text-neutral-400 line-clamp-2 leading-relaxed h-9 border-l-2 border-white/5 pl-3 font-medium">
-                            {game.short_description || "限时免费福利，点击查看详情。"}
+                            {description}
                         </p>
                     </div>
                 
@@ -1211,6 +1244,11 @@
           return imgs.slice(0, 5); // 控制最大 5 张，与 CSS zone 配置保持一致
       }, [deal.img, deal.screenshots]);
       
+      const handleImageError = (event, index) => {
+          const image = event.currentTarget;
+          const fallback = index === 0 ? deal.fallbackImg : null;
+          image.src = fallback && image.src !== fallback && image.src !== NO_IMAGE_SVG ? fallback : NO_IMAGE_SVG;
+      };
       const hasMultiple = images.length > 1;
       const zoneWidth = hasMultiple ? (100 / images.length) : 100;
       const steamWebUrl = `https://store.steampowered.com/app/${deal.id}`;
@@ -1314,8 +1352,8 @@
                                     alt={`${deal.name} - Steam史低特惠折扣 | 外星仔加速器`} 
                                     width="460"
                                     height="215"
-                                    className="w-full h-full object-cover transition-transform duration-700 z-10 group-hover:scale-110" 
-                                    onError={(e) => { e.target.src = NO_IMAGE_SVG; }}
+                                    className="w-full h-full object-contain z-10"
+                                    onError={(event) => handleImageError(event, i)}
                                 />
                             </div>
                         ))}
@@ -1344,7 +1382,7 @@
                             }
                         }}>
                         <button type="button" className="deal-gallery-close" aria-label="关闭图片浏览" onClick={(event) => { event.stopPropagation(); setGalleryIndex(null); }}><span aria-hidden="true">×</span></button>
-                        <img className="deal-gallery-image" src={images[galleryIndex]} alt={`${deal.name} 游戏图片 ${galleryIndex + 1}`} draggable="false" onClick={(event) => event.stopPropagation()} onError={(event) => { event.currentTarget.src = NO_IMAGE_SVG; }} />
+                        <img className="deal-gallery-image" src={images[galleryIndex]} alt={`${deal.name} 游戏图片 ${galleryIndex + 1}`} draggable="false" onClick={(event) => event.stopPropagation()} onError={(event) => handleImageError(event, galleryIndex)} />
                         {hasMultiple && <div className="deal-gallery-dots" onClick={(event) => event.stopPropagation()}>
                             {images.map((_, index) => <button key={index} type="button" className={`deal-gallery-dot ${index === galleryIndex ? 'is-active' : ''}`} aria-label={`查看第 ${index + 1} 张图片`} aria-current={index === galleryIndex ? 'true' : undefined} onClick={() => setGalleryIndex(index)} />)}
                         </div>}
@@ -1782,36 +1820,18 @@
           return 'epic';
       };
 
-      const getSortValue = (g = {}) => {
-          const n = Number(g.sort_order ?? g.order ?? g.rank);
-          return Number.isFinite(n) ? n : 999999;
-      };
-
-      const sortGameList = (list) => [...list].sort((a, b) => {
-          const ao = getSortValue(a.game), bo = getSortValue(b.game);
-          if (ao !== bo) return ao - bo;
-          if (a.status === 'upcoming' && b.status !== 'upcoming') return 1;
-          if (a.status !== 'upcoming' && b.status === 'upcoming') return -1;
-          return String(a.game.zh_title || a.game.name || '').localeCompare(String(b.game.zh_title || b.game.name || ''), 'zh-CN');
-      });
-
-      const epicGames = useMemo(() => {
-          const list = data.active.filter(g => getPlatformGroup(g) === 'epic').map(g => ({
+      const gameEntries = useMemo(() => {
+          const active = data.active.map(g => ({
               game: g,
-              status: (g.is_upcoming || g.type === 'upcoming') ? 'upcoming' : 'permanent'
+              status: (g.is_upcoming || g.type === 'upcoming') ? 'upcoming' : (g.type === 'to_paid' ? 'to_paid' : 'permanent')
           }));
-          return sortGameList(list);
-      }, [data.active]);
-
-      const steamGames = useMemo(() => {
-          const s1 = data.active.filter(g => getPlatformGroup(g) === 'steam').map(g => ({ 
-              game: g, 
-              status: (g.is_upcoming || g.type === 'upcoming') ? 'upcoming' : 'permanent' 
-          }));
-          const s2 = (data.intel?.to_paid || []).filter(g => getPlatformGroup(g) === 'steam').map(g => ({ game: g, status: 'to_paid' }));
-          const s3 = (data.intel?.freeplay || data.intel?.free_weekend || []).filter(g => getPlatformGroup(g) === 'steam').map(g => ({ game: g, status: 'freeplay' }));
-          return sortGameList([...s1, ...s2, ...s3]);
+          const toPaid = (data.intel?.to_paid || []).map(g => ({ game: g, status: 'to_paid' }));
+          const freeplay = (data.intel?.freeplay || data.intel?.free_weekend || []).map(g => ({ game: g, status: 'freeplay' }));
+          return [...active, ...toPaid, ...freeplay];
       }, [data]);
+
+      const epicGames = useMemo(() => sortGameEntries(gameEntries.filter(({ game }) => getPlatformGroup(game) === 'epic')), [gameEntries]);
+      const steamGames = useMemo(() => sortGameEntries(gameEntries.filter(({ game }) => getPlatformGroup(game) === 'steam')), [gameEntries]);
 
       return (
         <div className={`min-h-screen bg-transparent text-neutral-200 font-sans relative ${performanceMode ? 'performance-mode' : ''}`}>
@@ -1885,7 +1905,7 @@
                 <div className="group mt-3 sm:mt-6 max-w-3xl text-center">
                     <p className="mb-3 text-xs font-bold tracking-[0.18em] text-[#9F70FA]">最新免费游戏实时更新</p>
                     <h1 className="text-2xl sm:text-5xl font-black text-white leading-tight">
-                        今日喜加一 <span className="text-[#9F70FA]">·</span> 免费游戏白嫖
+                        Steam喜加一 <span className="text-[#9F70FA]">|</span> 史低折扣
                     </h1>
                 </div>
 
@@ -1925,7 +1945,7 @@
                     aria-selected={activeTab === 'deals'}
                     onClick={() => { setActiveTab('deals'); trackEvent('click_tab', { tab_name: 'steam_deals' }); }}
                     className="relative z-10 flex-1 min-h-12 px-1 pb-3 text-sm sm:text-[16px] font-bold text-white transition-opacity duration-300 hover:opacity-80">
-                    Steam 史低特惠
+                    Steam 史低折扣
                 </button>
                 <div className={`absolute bottom-[-1px] h-[3px] w-1/2 rounded-t-md bg-[#9F70FA] shadow-[0_0_12px_rgba(159,112,250,0.8)] transition-all duration-500 ease-[cubic-bezier(0.25,1,0.3,1)] ${activeTab === 'free' ? 'left-0' : 'left-1/2'}`}></div>
             </div>
@@ -1958,7 +1978,7 @@
                     {!loadingDeals && processedDeals.length > 0 && (
                         <div ref={loadMoreRef} className="min-h-16 flex items-center justify-center pt-6 text-sm text-neutral-400" role="status" aria-live="polite">
                             {visibleCount < processedDeals.length ? (
-                                loadingMore ? <span className="flex items-center gap-2"><span className="w-4 h-4 border-2 border-[#58a6ff] border-t-transparent rounded-full animate-spin" aria-hidden="true" />正在加载更多特惠...</span> : '继续下滑，加载更多特惠'
+                                loadingMore ? <span className="flex items-center gap-2"><span className="w-4 h-4 border-2 border-[#58a6ff] border-t-transparent rounded-full animate-spin" aria-hidden="true" />正在加载更多特惠...</span> : `继续下滑，加载更多特惠（已展示 ${Math.min(visibleCount, processedDeals.length)} / ${processedDeals.length} 款）`
                             ) : `已加载全部 ${processedDeals.length} 款特惠游戏`}
                         </div>
                     )}
