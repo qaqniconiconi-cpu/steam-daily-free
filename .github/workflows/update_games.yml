@@ -226,15 +226,20 @@ jobs:
               except: return []
 
           def post_update(filename, data):
-              headers = {**HEADERS, 'filename': filename, 'Content-Type': 'application/json'}
+              headers = {**HEADERS, 'filename': filename, 'Content-Type': 'application/json; charset=utf-8'}
+              # Keep the API's existing JSON schema; avoid ASCII escapes and whitespace on the wire.
+              payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+              print(f"📦 {filename} 上传大小：{len(payload):,} bytes")
               last_error = ""
               for attempt in range(1, 4):
                   try:
-                      res = requests.post(f"https://{API_BASE}/v1/update/steam-daily-free", headers=headers, json=data, timeout=20)
+                      res = requests.post(f"https://{API_BASE}/v1/update/steam-daily-free", headers=headers, data=payload, timeout=(15, 120))
                       if res.status_code == 200:
                           print(f"✅ 上传 {filename} 成功! ({len(data) if isinstance(data, list) else 'object'})")
                           return True
                       last_error = f"HTTP {res.status_code}: {res.text[:200]}"
+                      if res.status_code == 413:
+                          break  # A size limit needs server configuration, not retries.
                       print(f"⚠️ 上传 {filename} 第 {attempt}/3 次失败：{last_error}")
                   except Exception as e:
                       last_error = repr(e)
