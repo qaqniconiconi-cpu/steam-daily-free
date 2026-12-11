@@ -1950,7 +1950,7 @@
       "zh_title": "巴士模拟器 27：比亚迪包（免费 DLC）",
       "thumbnail": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5360160/7fe259271cf3faf8ea5e3903a472685df00b9d77/header_schinese.jpg?t=1796293897",
       "short_description": "免费 DLC，需要《巴士模拟器 27》本体，包含两款比亚迪电动巴士。官方未公布领取截止时间。",
-      "end_date": "限免进行中",
+      "end_date": "N/A",
       "platform": "Steam",
       "original_price": "",
       "title_url": "https://store.steampowered.com/app/5360160/",
@@ -1994,8 +1994,8 @@
       "steam_id": "2585860",
       "zh_title": "废墟化为堡垒（Ruins To Fortress）",
       "thumbnail": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2585860/0523e22c17339bc10f3349d4b260726d3835a036/header.jpg?t=1795893192",
-      "short_description": "像素风建造生存。12 月 15 日转付费，官方未公布具体时刻，转付费前玩过即可永久保留。",
-      "end_date": "2026-12-14T16:00:00Z",
+      "short_description": "12月14日转付费",
+      "end_date": "2026-12-13T16:00:00Z",
       "platform": "Steam",
       "original_price": "",
       "title_url": "https://store.steampowered.com/app/2585860/Ruins_To_Fortress/",
@@ -2067,7 +2067,7 @@
       "steam_id": "2987320",
       "zh_title": "Animal Adventure: Rumble",
       "thumbnail": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2987320/header.jpg?t=1794407687",
-      "short_description": "动物角色多人派对游戏。开发者已宣布将转付费，具体日期待公布；转付费前入库可继续保留并游玩。",
+      "short_description": "即将转付费",
       "end_date": "N/A",
       "platform": "Steam",
       "original_price": "",
@@ -2083,17 +2083,59 @@
     "type": "100_off",
     "details": {
       "steam_id": "204450",
-      "zh_title": "Call of Juarez: Gunslinger",
+      "zh_title": "狂野西部：枪手（Call of Juarez Gunslinger）",
       "thumbnail": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/204450/header.jpg?t=1794323968",
-      "short_description": "从金矿的尘土到酒馆的泥土，《Call of Juarez® Gunslinger》是对狂野西部轶事致敬的作品",
-      "end_date": "2026-12-11T17:00:00Z",
+      "short_description": "Steam 限时免费，领取后永久保留。",
+      "end_date": "2026-12-11T18:00:00Z",
       "platform": "Steam",
       "original_price": "¥ 50.00",
-      "title_url": "",
+      "title_url": "https://store.steampowered.com/app/204450/",
       "button_url": "",
       "sort_order": "",
       "type": "100_off",
-      "_is_forced": false
+      "_is_forced": true
+    }
+  },
+  "5521920": {
+    "status": "invalid"
+  },
+  "4969750": {
+    "status": "invalid"
+  },
+  "1221830": {
+    "status": "valid",
+    "type": "to_paid",
+    "details": {
+      "steam_id": "1221830",
+      "zh_title": "Farmer Pug Dash",
+      "thumbnail": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1221830/header.jpg?t=1796672194",
+      "short_description": "12月24日转付费",
+      "end_date": "2026-12-23T16:00:00Z",
+      "platform": "Steam",
+      "original_price": "",
+      "title_url": "https://store.steampowered.com/app/1221830/",
+      "button_url": "",
+      "sort_order": "",
+      "type": "to_paid",
+      "_is_forced": true
+    }
+  },
+  "1282110": {
+    "status": "valid",
+    "type": "to_paid",
+    "details": {
+      "steam_id": "1282110",
+      "zh_title": "Escape Initiative",
+      "thumbnail": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1282110/header.jpg?t=1796672158",
+      "short_description": "12月24日转付费",
+      "end_date": "2026-12-23T16:00:00Z",
+      "platform": "Steam",
+      "original_price": "",
+      "title_url": "https://store.steampowered.com/app/1282110/",
+      "button_url": "",
+      "sort_order": "",
+      "type": "to_paid",
+      "_is_forced": true
     }
   }
 }
