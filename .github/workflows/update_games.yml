@@ -422,19 +422,13 @@ jobs:
               }
 
               try:
-                  deal_queries = [
-                      ("globaltopsellers", "filter=globaltopsellers"),
-                      ("topsellers", "filter=topsellers"),
-                      ("reviews", "sort_by=Reviews_DESC"),
-                      ("discount", "sort_by=Discount_DESC"),
-                      ("price", "sort_by=Price_ASC"),
-                  ]
-                  # Broaden the automatic specials pool across multiple Steam sort modes.
-                  for page in range(40):
-                      source_label, source_query = deal_queries[page % len(deal_queries)]
-                      source_page = page // len(deal_queries)
-                      start = source_page * 50
-                      search_url = f"https://store.steampowered.com/search/results/?query&start={start}&count=50&dynamic_data=&specials=1&infinite=1&cc=cn&l=schinese&{source_query}&_t={int(time.time())}"
+                  # Collect the full discounted game catalog, with a bounded request budget.
+                  max_deals = 5000
+                  page_size = 50
+                  for page in range(100):
+                      source_label = "globaltopsellers"
+                      start = page * page_size
+                      search_url = f"https://store.steampowered.com/search/results/?query&start={start}&count={page_size}&dynamic_data=&specials=1&category1=998&infinite=1&cc=cn&l=schinese&filter=globaltopsellers&_t={int(time.time())}"
                       try:
                           res = requests.get(search_url, headers=HEADERS, cookies=COOKIES, timeout=10)
                       except Exception as e:
@@ -449,6 +443,7 @@ jobs:
                               continue
 
                       if res.status_code == 200 and 'data-ds-appid' in res.text:
+                          payload = {}
                           try:
                               payload = res.json()
                               raw_html = payload.get('results_html', '') if isinstance(payload, dict) else ''
@@ -469,10 +464,12 @@ jobs:
 
                                   m_title = re.search(r'<span class="title">([^<]+)</span>', b)
                                   if not m_title: continue
-                                  title = m_title.group(1).strip()
+                                  title = html.unescape(m_title.group(1).strip())
 
                                   img_m = re.search(r'<div class="search_capsule">.*?src="([^"]+)"', b, re.DOTALL)
                                   img = img_m.group(1).split('?')[0] if img_m else f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{app_id}/header.jpg"
+                                  fallback_img = html.unescape(img)
+                                  img = f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{app_id}/header.jpg"
 
                                   m_pct = re.search(r'<div[^>]*class="[^"]*\bdiscount_pct\b[^"]*"[^>]*>\s*-(\d+)%', b)
                                   discount = int(m_pct.group(1)) if m_pct else 0
@@ -510,7 +507,7 @@ jobs:
                                   # 4. 数据封装 (最多截取前 7 个最热门的标签用于展示)
                                   if discount > 0 and m_orig and m_final:
                                       deals_list.append({
-                                          "id": app_id, "name": title, "img": img, "discount": discount,
+                                          "id": app_id, "name": title, "img": img, "fallbackImg": fallback_img, "discount": discount,
                                           "originalPrice": f"{float(m_orig.group(1).replace(',', '')):.2f}",
                                           "finalPrice": f"{float(m_final.group(1).replace(',', '')):.2f}",
                                           "reviewPercent": review_percent, "reviewTier": review_tier,
@@ -521,6 +518,12 @@ jobs:
                                       })
                                       seen_ids.add(app_id)
                               except: continue
+
+                          # Stop at the actual end instead of requesting empty pages.
+                          total = payload.get('total_count') if isinstance(payload, dict) else None
+                          if len(deals_list) >= max_deals or not blocks or (total is not None and start + page_size >= int(total)):
+                              break
+                      time.sleep(0.5)
 
                   if not deals_list:
                       print("⚠️ Steam 搜索结果无有效折扣，尝试官方特惠接口")
@@ -554,9 +557,9 @@ jobs:
                   # 这样十万、百万评价的传世神作只要打折，必定霸榜
                   # 💡 核心洗牌算法：无视 Steam 官方的实时排名，强制按“历史总评价数”降序！
                   deals_list.sort(key=lambda x: x.get('reviewCount', 0), reverse=True)
-                  deals_list = deals_list[:50]
+                  deals_list = deals_list[:max_deals]
 
-                  # 洗牌后，重新分配 1-50 的榜单名次
+                  # 为本轮全部折扣游戏重新分配榜单名次
                   for idx, deal in enumerate(deals_list):
                       deal['globalRank'] = idx + 1
 
@@ -615,7 +618,14 @@ jobs:
                           print(f"⚠️ screenshots HTML exception app/{app_id}: {repr(e)}")
                           return []
 
+                  # Reuse known screenshots for the entire catalog. Optional enrichment is
+                  # bounded so thousands of games do not create thousands of extra requests.
                   for deal in deals_list:
+                      cached_shots = clean_screenshot_urls(old_deal_screenshots.get(str(deal.get('id')), []))
+                      if cached_shots:
+                          deal['screenshots'] = cached_shots
+                  enrichment_limit = 100
+                  for deal in deals_list[:enrichment_limit]:
                       try:
                           found = []
                           for cc in ("cn", "us"):
@@ -676,7 +686,7 @@ jobs:
 
                   print("👥 正在抓取实时在线人数...")
                   ccu_stats = {"ok": 0, "zero": 0, "http_error": 0, "exception": 0}
-                  for deal in deals_list:
+                  for deal in deals_list[:enrichment_limit]:
                       try:
                           found_ccu = False
                           for attempt in range(2):
