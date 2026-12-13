@@ -1988,7 +1988,7 @@
     "status": "invalid"
   },
   "2585860": {
-    "status": "valid",
+    "status": "expired",
     "type": "to_paid",
     "details": {
       "steam_id": "2585860",
@@ -2079,7 +2079,7 @@
     }
   },
   "204450": {
-    "status": "valid",
+    "status": "expired",
     "type": "100_off",
     "details": {
       "steam_id": "204450",
