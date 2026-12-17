@@ -2027,7 +2027,7 @@
     }
   },
   "3896600": {
-    "status": "valid",
+    "status": "expired",
     "type": "100_off",
     "details": {
       "steam_id": "3896600",
@@ -2036,7 +2036,7 @@
       "short_description": "限免 DLC，需《Edge of Memories》本体；为 Ysoris 与 Nekaroo 提供《Edge of Eternity》经典造型。",
       "end_date": "2026-12-17T09:00:00Z",
       "platform": "Steam",
-      "original_price": "¥ 15.00",
+      "original_price": "",
       "title_url": "https://store.steampowered.com/app/3896600/",
       "button_url": "",
       "sort_order": "",
@@ -2139,6 +2139,15 @@
     }
   },
   "3549310": {
+    "status": "invalid"
+  },
+  "4680240": {
+    "status": "invalid"
+  },
+  "222621": {
+    "status": "invalid"
+  },
+  "24010": {
     "status": "invalid"
   }
 }
