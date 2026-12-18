@@ -125,15 +125,41 @@ add:
     thumbnail: "https://cdn1.epicgames.com/spt-assets/3dc91103cd1b492c8ce095fea4e07c5f/arknightsendfield-1giur.jpg"
     is_dlc: true
 
-  # New official preview; end_date counts down to the start of the next offer.
+  - link: "https://store.epicgames.com/p/bunnyhop-a179fb"
+    name: "Bunnyhop"
+    type: "100_off"
+    platform: "epic"
+    desc: "Epic 限时免费，领取后永久保留；可爱温馨的横版冒险，收集食物并帮助兔子伙伴。"
+    end_date: "2026-12-31T22:00:00Z"
+    thumbnail: "https://cdn1.epicgames.com/spt-assets/e28462dbf32e4750b6e0682e49435c2c/bunnyhop-9csw8.png?resize=1&w=1280&h=720&quality=medium"
+
+  - link: "https://store.epicgames.com/p/courier-of-the-dead-a4dcd9"
+    name: "亡灵信使（Courier of the Dead）"
+    type: "100_off"
+    platform: "epic"
+    desc: "Epic 限时免费，领取后永久保留；以废弃村庄为背景的氛围恐怖冒险游戏。"
+    end_date: "2027-01-03T23:00:00Z"
+    thumbnail: "https://cdn1.epicgames.com/spt-assets/d7fd6e5b2a3d47afb250e5ae7028105e/courier-of-the-dead-19k5w.png?resize=1&w=1280&h=720&quality=medium"
+
+  - link: "https://store.steampowered.com/app/2640720/HideNProp/"
+    name: "HideNProp"
+    type: "to_paid"
+    platform: "steam"
+    desc: "12月19日转付费；Steam 页面显示当前免费，官方活动提示 12 月 19 日起调整为付费。"
+    conversion_date: "2026-12-19"
+    end_date: "2026-12-18T16:00:00Z"
+    thumbnail: "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2640720/capsule_616x353.jpg?t=1796936539"
+
+  # Mystery game remains an upcoming teaser until Epic reveals the product.
   - link: "https://store.epicgames.com/zh-CN/free-games"
-    name: "Epic 圣诞神秘游戏（12月18日）"
+    name: "Epic 每日神秘游戏（12月19日）"
     type: "upcoming"
     platform: "epic"
-    desc: "Epic 官方新一期神秘游戏预告，名称尚未揭晓。北京时间 12 月 18 日 00:00 开领，12 月 19 日 00:00 结束。"
-    end_date: "2026-12-17T16:00:00.000Z"
+    desc: "Epic 官方神秘游戏预告，具体名称尚未揭晓；预计北京时间 12 月 19 日 00:00 解锁。"
+    end_date: "2026-12-18T16:00:00Z"
     offer_id: "b5d4165634b946f2a40e5162a7b6288f"
     thumbnail: "https://cdn1.epicgames.com/offer/d5241c76f178492ea1540fce45616757/free-games-teaser-1200x1600_1200x1600-a148525911534c89b68b79a95df09121"
+
 
 disable:
   - "640700"
