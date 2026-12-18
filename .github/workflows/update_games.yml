@@ -47,7 +47,7 @@ jobs:
           import urllib.parse
           import html
           from datetime import datetime, timedelta
-          from scripts.epic_sources import (discover_candidates, free_promotion, product_slug,
+          from scripts.epic_sources import (discover_candidates, epic_url, free_promotion, product_slug,
                                            read_queue, utc_date, verify_candidates, write_queue)
 
           HEADERS = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36', 'Accept-Language': 'zh-CN,zh;q=0.9'}
@@ -296,14 +296,19 @@ jobs:
               if str(app_id) in BLACKLIST: return {"status": "invalid"}
               forced_info = FORCED_ADD.get(str(app_id))
               try:
-                  url = f"https://store.steampowered.com/api/appdetails?appids={app_id}&l=schinese&cc=CN"
-                  res_raw = requests.get(url, headers=HEADERS, timeout=10)
-                  if res_raw.status_code == 429 and not forced_info: return {"status": "rate_limit"}
-
                   d = {}
-                  if res_raw.status_code == 200:
-                      res = res_raw.json()
-                      if str(app_id) in res and res[str(app_id)]['success']: d = res[str(app_id)]['data']
+                  for cc in ("CN", "US"):
+                      url = f"https://store.steampowered.com/api/appdetails?appids={app_id}&l=schinese&cc={cc}"
+                      res_raw = requests.get(url, headers=HEADERS, timeout=10)
+                      if res_raw.status_code == 429:
+                          if not forced_info:
+                              return {"status": "rate_limit"}
+                          break
+                      if res_raw.status_code == 200:
+                          res = res_raw.json()
+                          if str(app_id) in res and res[str(app_id)].get('success'):
+                              d = res[str(app_id)]['data']
+                              break
 
                   if not d or (d.get('type') != 'game' and not forced_info):
                       if forced_info:
@@ -311,7 +316,8 @@ jobs:
                           if not e_date or e_date.lower() == "none": e_date = "限免进行中"
                           z_title = forced_info.get('name') or f"神秘福利 {app_id}"
                           thumbnail_url = forced_info.get('_custom_thumb') or f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{app_id}/header.jpg"
-                          return {"status": "valid", "type": forced_info.get('type', 'to_paid'), "details": {"steam_id": str(app_id), "zh_title": z_title, "thumbnail": thumbnail_url, "short_description": forced_info.get('_custom_desc') or "福利放送中，建议立即入库体验", "is_100_off": False, "end_date": e_date, "title_url": forced_info.get('title_url', ''), "button_url": forced_info.get('button_url', ''), "sort_order": forced_info.get('sort_order', ''), "_is_forced": True}}
+                          item_type = forced_info.get('type', 'to_paid')
+                          return {"status": "valid", "type": item_type, "details": {"steam_id": str(app_id), "zh_title": z_title, "thumbnail": thumbnail_url, "short_description": forced_info.get('_custom_desc') or "福利放送中，建议立即入库体验", "platform": "Steam", "type": item_type, "original_price": forced_info.get('original_price', ''), "is_100_off": item_type == '100_off', "end_date": e_date, "title_url": forced_info.get('title_url', ''), "button_url": forced_info.get('button_url', ''), "sort_order": forced_info.get('sort_order', ''), "_is_forced": True}}
                       return {"status": "invalid"}
 
                   price = d.get('price_overview', {})
@@ -386,7 +392,8 @@ jobs:
                   if forced_info:
                       e_date = str(forced_info.get('end_date', '')).strip()
                       if not e_date or e_date.lower() == "none": e_date = "限免进行中"
-                      return {"status": "valid", "type": forced_info.get('type', 'to_paid'), "details": {"steam_id": str(app_id), "zh_title": forced_info.get('name') or f"App {app_id}", "thumbnail": forced_info.get('_custom_thumb') or f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{app_id}/header.jpg", "short_description": forced_info.get('_custom_desc') or "福利放送中", "type": forced_info.get('type', 'to_paid'), "end_date": e_date, "title_url": forced_info.get('title_url', ''), "button_url": forced_info.get('button_url', ''), "sort_order": forced_info.get('sort_order', ''), "_is_forced": True}}
+                      item_type = forced_info.get('type', 'to_paid')
+                      return {"status": "valid", "type": item_type, "details": {"steam_id": str(app_id), "zh_title": forced_info.get('name') or f"App {app_id}", "thumbnail": forced_info.get('_custom_thumb') or f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{app_id}/header.jpg", "short_description": forced_info.get('_custom_desc') or "福利放送中", "platform": "Steam", "type": item_type, "original_price": forced_info.get('original_price', ''), "end_date": e_date, "title_url": forced_info.get('title_url', ''), "button_url": forced_info.get('button_url', ''), "sort_order": forced_info.get('sort_order', ''), "_is_forced": True}}
                   return {"status": "invalid"}
 
           # ==========================================
@@ -430,24 +437,26 @@ jobs:
                   # Collect the full discounted game catalog, with a bounded request budget.
                   max_deals = 5000
                   page_size = 50
+                  consecutive_failures = 0
                   for page in range(100):
                       source_label = "globaltopsellers"
                       start = page * page_size
                       search_url = f"https://store.steampowered.com/search/results/?query&start={start}&count={page_size}&dynamic_data=&specials=1&category1=998&infinite=1&cc=cn&l=schinese&filter=globaltopsellers&_t={int(time.time())}"
+                      res = None
                       try:
                           res = requests.get(search_url, headers=HEADERS, cookies=COOKIES, timeout=10)
                       except Exception as e:
                           print(f"⚠️ Steam specials request failed source={source_label} start={start}: {repr(e)}")
-                          continue
 
-                      if res.status_code != 200 or 'data-ds-appid' not in res.text:
+                      if res is None or res.status_code != 200 or 'data-ds-appid' not in res.text:
                           try:
                               res = requests.get("https://api.allorigins.win/raw", params={"url": search_url}, headers=HEADERS, timeout=15)
                           except Exception as e:
                               print(f"⚠️ Steam specials proxy failed source={source_label} start={start}: {repr(e)}")
-                              continue
+                              res = None
 
-                      if res.status_code == 200 and 'data-ds-appid' in res.text:
+                      if res is not None and res.status_code == 200 and 'data-ds-appid' in res.text:
+                          consecutive_failures = 0
                           payload = {}
                           try:
                               payload = res.json()
@@ -456,6 +465,10 @@ jobs:
                               print(f"⚠️ Steam specials page parse failed source={source_label} start={start}: {repr(e)}")
                               raw_html = res.text if '<a' in res.text and 'search_result_row' in res.text else ''
                           if not raw_html:
+                              consecutive_failures += 1
+                              if consecutive_failures >= 5:
+                                  print(f"⚠️ Steam specials consecutive empty pages ({consecutive_failures}), stopping pagination")
+                                  break
                               continue
                           blocks = re.findall(r'<a\b[^>]*class="[^"]*\bsearch_result_row\b[^"]*"[^>]*>.*?</a>', raw_html, re.DOTALL | re.IGNORECASE)
 
@@ -527,6 +540,11 @@ jobs:
                           # Stop at the actual end instead of requesting empty pages.
                           total = payload.get('total_count') if isinstance(payload, dict) else None
                           if len(deals_list) >= max_deals or not blocks or (total is not None and start + page_size >= int(total)):
+                              break
+                      else:
+                          consecutive_failures += 1
+                          if consecutive_failures >= 5:
+                              print(f"⚠️ Steam specials consecutive failures ({consecutive_failures}), stopping pagination")
                               break
                       time.sleep(0.5)
 
@@ -631,6 +649,9 @@ jobs:
                           deal['screenshots'] = cached_shots
                   enrichment_limit = 100
                   for deal in deals_list[:enrichment_limit]:
+                      if deal.get('screenshots'):
+                          shot_stats["old_reused"] += 1
+                          continue
                       try:
                           found = []
                           for cc in ("cn", "us"):
@@ -860,11 +881,26 @@ jobs:
                   source_stats[source] = len(scraped_ids) - before
                   print(f"🧩 {source}: 新增 {source_stats[source]} 个，累计 {len(scraped_ids)} 个")
 
-              # A. GamerPower：字段经常变化，直接扫描整条 JSON 字符串里的 Steam app 链接
+              # A. GamerPower：直接扫描并解析活跃 Steam 活动的重定向链接
               try:
                   res_gp = requests.get("https://www.gamerpower.com/api/giveaways?platform=steam", headers=HEADERS, timeout=15)
                   if res_gp.status_code == 200:
-                      add_ids("GamerPower", extract_steam_appids(json.dumps(res_gp.json(), ensure_ascii=False)))
+                      gp_payload = res_gp.json()
+                      gp_ids = extract_steam_appids(json.dumps(gp_payload, ensure_ascii=False))
+                      if isinstance(gp_payload, list):
+                          for gp in gp_payload[:25]:
+                              if not isinstance(gp, dict) or gp.get('status') != 'Active':
+                                  continue
+                              open_url = str(gp.get('open_giveaway_url') or '').strip()
+                              if not open_url:
+                                  continue
+                              try:
+                                  r_loc = requests.get(open_url, headers=HEADERS, allow_redirects=False, timeout=5)
+                                  loc = r_loc.headers.get('Location', '')
+                                  gp_ids.update(extract_steam_appids(loc))
+                              except Exception:
+                                  pass
+                      add_ids("GamerPower", gp_ids)
                   else:
                       print(f"⚠️ GamerPower HTTP {res_gp.status_code}")
               except Exception as e:
@@ -992,6 +1028,17 @@ jobs:
                  "https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions?locale=en-US&country=US&allowCountries=US"
               ]
 
+              def is_epic_free_game(item):
+                  offer_type = item.get('offerType')
+                  if offer_type == 'BASE_GAME':
+                      return True
+                  # Holiday Sale vaulted freebies use offerType=OTHERS with games/freegames categories.
+                  if offer_type == 'OTHERS':
+                      paths = {str(c.get('path') or '').lower() for c in (item.get('categories') or []) if isinstance(c, dict)}
+                      if ('games' in paths or 'freegames' in paths) and not any(p in paths for p in ('addons', 'dlc', 'bundles', 'digitalextras')):
+                          return True
+                  return False
+
               epic_added = 0
               for e_url in epic_urls:
                   try:
@@ -1008,7 +1055,7 @@ jobs:
                               slug = product_slug(item)
                               if not promotion or not slug or slug in BLACKLIST or slug in processed_slugs:
                                   continue
-                              if item.get('offerType') != 'BASE_GAME':
+                              if not is_epic_free_game(item):
                                   continue
                               img = next((i.get('url') for i in item.get('keyImages', []) if i.get('type') in ['OfferImageWide', 'Thumbnail']), "")
                               forced_info = next((f for f in FORCED_EPIC if f.get('epic_slug') == slug), None) or {}
@@ -1040,6 +1087,32 @@ jobs:
 
               # Community feeds discover products outside Epic's weekly catalog.
               epic_queue = discover_candidates(requests.get, HEADERS, read_queue())
+              try:
+                  gp_epic_res = requests.get("https://www.gamerpower.com/api/giveaways?platform=epic-games-store", headers=HEADERS, timeout=15)
+                  if gp_epic_res.status_code == 200 and isinstance(gp_epic_res.json(), list):
+                      gp_epic_added = 0
+                      now_iso = datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%S+00:00')
+                      for gp in gp_epic_res.json()[:15]:
+                          if not isinstance(gp, dict) or gp.get('status') != 'Active':
+                              continue
+                          open_url = str(gp.get('open_giveaway_url') or '').strip()
+                          if not open_url:
+                              continue
+                          try:
+                              r_loc = requests.get(open_url, headers=HEADERS, allow_redirects=False, timeout=5)
+                              target_url = epic_url(r_loc.headers.get('Location', ''))
+                              if target_url:
+                                  if target_url not in epic_queue:
+                                      gp_epic_added += 1
+                                  entry = epic_queue.setdefault(target_url, {"first_seen": now_iso})
+                                  entry["last_seen"] = now_iso
+                                  entry["sources"] = sorted(set(entry.get("sources", [])) | {"GamerPower"})
+                                  entry["posts"] = sorted(set(entry.get("posts", [])) | {open_url})[-5:]
+                          except Exception:
+                              pass
+                      print(f"🧩 Epic GamerPower: 新增 {gp_epic_added} 个候选")
+              except Exception as e:
+                  print(f"⚠️ Epic GamerPower 抓取失败，保留已有候选：{repr(e)}")
               community_games, inactive_epic_slugs = verify_candidates(
                   requests.get, HEADERS, epic_queue, skip_slugs=processed_slugs | BLACKLIST
               )
@@ -1137,6 +1210,10 @@ jobs:
                   raise RuntimeError("Steam 特惠抓取结果为空，停止上传以保留线上 deals.json")
               # Apply the publishing limit after removing blocked games.
               steam_deals = [item for item in steam_deals if not item_is_blacklisted(item)][:1000]
+              # Trim screenshots beyond the top 150 deals so deals.json payload size stays bounded.
+              for idx in range(150, len(steam_deals)):
+                  if isinstance(steam_deals[idx], dict) and 'screenshots' in steam_deals[idx]:
+                      steam_deals[idx] = {k: v for k, v in steam_deals[idx].items() if k != 'screenshots'}
 
               try:
                   seo_old_games = normalize_api_payload(fetch_old_data("games.json"))
@@ -1179,7 +1256,19 @@ jobs:
               post_update("intel.json", final_intel)
 
               print(f"🚀 正在将特惠折扣数据推送到后端 API ({len(steam_deals)} 款)...")
-              post_update("deals.json", steam_deals)
+              published_deals = False
+              last_deals_err = None
+              for limit in (len(steam_deals), 700, 500, 300):
+                  subset = steam_deals[:limit] if limit < len(steam_deals) else steam_deals
+                  try:
+                      post_update("deals.json", subset)
+                      published_deals = True
+                      break
+                  except RuntimeError as e:
+                      last_deals_err = e
+                      print(f"⚠️ {len(subset)} 款特惠上传失败，尝试缩减批次重试：{e}")
+              if not published_deals:
+                  raise last_deals_err
 
               post_update("upcoming.json", [])
 
