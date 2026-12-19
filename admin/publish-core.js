@@ -83,6 +83,24 @@
     return record;
   }
 
+  function categoryRank(item) {
+    if (!item) return 0;
+    if (item.is_upcoming || item.type === 'upcoming') return 3;
+    if (item.type === 'to_paid') return 1;
+    var title = String(item.zh_title || item.name || item.title || '');
+    var isDlc = item.is_dlc === true || item.content_type === 'dlc' || /\bDLC\b|下载内容/i.test(title);
+    return isDlc ? 2 : 0;
+  }
+
+  function deadlineMs(item) {
+    var upcoming = Boolean(item && (item.is_upcoming || item.type === 'upcoming'));
+    var raw = upcoming
+      ? (item.start_date || item.end_date || item.endDate)
+      : (item && (item.end_date || item.endDate || item.conversion_date));
+    var parsed = Date.parse(raw || '');
+    return Number.isFinite(parsed) ? parsed : Infinity;
+  }
+
   function sorted(items) {
     function order(item) {
       if (item.sort_order === '' || item.sort_order == null) return 999999;
@@ -90,22 +108,23 @@
       return Number.isFinite(value) ? value : 999999;
     }
     return items.sort(function (a, b) {
-      var upcoming = Number(Boolean(a.is_upcoming || a.type === 'upcoming')) - Number(Boolean(b.is_upcoming || b.type === 'upcoming'));
-      return upcoming || order(a) - order(b) || String(a.zh_title || a.name || '').localeCompare(String(b.zh_title || b.name || ''), 'zh-CN');
+      var category = categoryRank(a) - categoryRank(b);
+      if (category) return category;
+      var manual = order(a) - order(b);
+      if (manual) return manual;
+      var da = deadlineMs(a);
+      var db = deadlineMs(b);
+      if (da !== db) return da < db ? -1 : 1;
+      return String(a.zh_title || a.name || '').localeCompare(String(b.zh_title || b.name || ''), 'zh-CN');
     });
   }
 
   function automaticOrder(items) {
-    function date(value) {
-      var parsed = Date.parse(value || '');
-      return Number.isFinite(parsed) ? parsed : Infinity;
-    }
     return items.map(function (item, index) { return { item: item, index: index }; }).sort(function (a, b) {
-      var au = Boolean(a.item.is_upcoming || a.item.type === 'upcoming');
-      var bu = Boolean(b.item.is_upcoming || b.item.type === 'upcoming');
-      if (au !== bu) return au ? 1 : -1;
-      var ad = date((au && a.item.start_date) || a.item.end_date || a.item.endDate);
-      var bd = date((bu && b.item.start_date) || b.item.end_date || b.item.endDate);
+      var category = categoryRank(a.item) - categoryRank(b.item);
+      if (category) return category;
+      var ad = deadlineMs(a.item);
+      var bd = deadlineMs(b.item);
       return ad === bd ? a.index - b.index : (ad < bd ? -1 : 1);
     }).map(function (entry) { return entry.item; });
   }

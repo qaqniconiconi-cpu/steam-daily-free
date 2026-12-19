@@ -1190,14 +1190,42 @@ jobs:
 
 
               def sort_output_items(items):
+                  import re as _re
+                  from datetime import datetime as _dt, timezone as _tz
+
+                  def category_rank(item):
+                      if item.get('is_upcoming') or item.get('type') == 'upcoming':
+                          return 3
+                      if item.get('type') == 'to_paid':
+                          return 1
+                      title = str(item.get('zh_title') or item.get('name') or item.get('title') or '')
+                      is_dlc = item.get('is_dlc') is True or item.get('content_type') == 'dlc' or bool(_re.search(r'\bDLC\b|下载内容', title, _re.I))
+                      return 2 if is_dlc else 0
+
+                  def deadline_ts(item):
+                      is_upcoming = bool(item.get('is_upcoming') or item.get('type') == 'upcoming')
+                      raw = (
+                          item.get('start_date') or item.get('end_date') or item.get('endDate')
+                          if is_upcoming
+                          else item.get('end_date') or item.get('endDate') or item.get('conversion_date')
+                      )
+                      if not raw:
+                          return float('inf')
+                      try:
+                          dt = _dt.fromisoformat(str(raw).strip().replace('Z', '+00:00'))
+                          if dt.tzinfo is None:
+                              dt = dt.replace(tzinfo=_tz.utc)
+                          return dt.timestamp()
+                      except Exception:
+                          return float('inf')
+
                   def key(item):
                       try:
                           raw_order = item.get('sort_order', item.get('order', item.get('rank', 999999)))
                           order = float(raw_order) if raw_order not in ('', None) else 999999
                       except Exception:
                           order = 999999
-                      upcoming = 1 if item.get('is_upcoming') or item.get('type') == 'upcoming' else 0
-                      return (upcoming, order, str(item.get('zh_title') or item.get('name') or ''))
+                      return (category_rank(item), order, deadline_ts(item), str(item.get('zh_title') or item.get('name') or ''))
                   return sorted(items, key=key)
 
               final_games = sort_output_items(final_games)

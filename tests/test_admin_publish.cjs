@@ -163,3 +163,39 @@ test('concurrent live update is detected before overwriting it', async () => {
   await assert.rejects(core.publish(opts), /刚刚发生变化/);
   assert.deepEqual(opts.calls, ['checkpoint', 'github']);
 });
+
+test('automatic order keeps game -> dlc -> upcoming and sorts soonest deadline first', () => {
+  const items = [
+    { name: 'Upcoming', type: 'upcoming', start_date: '2026-12-19T16:00:00Z' },
+    { name: 'DLC Late (DLC)', is_dlc: true, end_date: '2027-01-05T00:00:00Z' },
+    { name: 'Game Late', end_date: '2027-01-03T00:00:00Z' },
+    { name: 'DLC Soon (DLC)', is_dlc: true, end_date: '2026-12-25T00:00:00Z' },
+    { name: 'Game Soon', end_date: '2026-12-19T16:00:00Z' },
+  ];
+  assert.deepEqual(
+    core.automaticOrder(items).map(item => item.name),
+    ['Game Soon', 'Game Late', 'DLC Soon (DLC)', 'DLC Late (DLC)', 'Upcoming']
+  );
+});
+
+test('frontend sortGameEntries keeps game -> dlc -> upcoming and sorts soonest deadline first', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.resolve(__dirname, '../gameguide/freegametest.html'), 'utf8');
+  const start = html.indexOf('const gameCategoryRank =');
+  const end = html.indexOf('// 💡 优化 3：', start);
+  const fn = new Function(html.slice(start, end) + '\nreturn sortGameEntries;');
+  const sortGameEntries = fn();
+  const sorted = sortGameEntries([
+    { status: 'upcoming', game: { zh_title: 'Upcoming', type: 'upcoming', is_upcoming: true, start_date: '2026-12-19T16:00:00Z' } },
+    { status: 'permanent', game: { zh_title: 'DLC Late（免费 DLC）', end_date: '2027-01-04T18:00:00Z' } },
+    { status: 'permanent', game: { zh_title: 'Bunnyhop', end_date: '2026-12-31T22:00:00Z' } },
+    { status: 'permanent', game: { zh_title: 'DLC Soon（免费 DLC）', end_date: '2026-12-25T18:00:00Z' } },
+    { status: 'permanent', game: { zh_title: 'No Deadline', end_date: '限免进行中' } },
+    { status: 'permanent', game: { zh_title: 'PlateUp!', end_date: '2026-12-19T16:00:00Z' } },
+  ]);
+  assert.deepEqual(
+    sorted.map(entry => entry.game.zh_title),
+    ['PlateUp!', 'Bunnyhop', 'No Deadline', 'DLC Soon（免费 DLC）', 'DLC Late（免费 DLC）', 'Upcoming']
+  );
+});

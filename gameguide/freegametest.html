@@ -1029,6 +1029,15 @@
       return `${beijing.getUTCMonth() + 1}月${beijing.getUTCDate()}日转付费`;
     };
 
+    const gameDeadlineMs = (game = {}, status = game.type) => {
+      const isUpcoming = status === 'upcoming' || game.type === 'upcoming' || game.is_upcoming;
+      const raw = isUpcoming
+        ? (game.start_date || game.end_date || game.endDate)
+        : (game.end_date || game.endDate || game.conversion_date);
+      const parsed = Date.parse(raw || '');
+      return Number.isFinite(parsed) ? parsed : Infinity;
+    };
+
     const sortGameEntries = (list) => [...list].sort((a, b) => {
       const category = gameCategoryRank(a.game, a.status) - gameCategoryRank(b.game, b.status);
       if (category) return category;
@@ -1038,7 +1047,11 @@
         return Number.isFinite(value) ? value : 999999;
       };
       const manual = order(a.game) - order(b.game);
-      return manual || String(a.game.zh_title || a.game.name || '').localeCompare(String(b.game.zh_title || b.game.name || ''), 'zh-CN');
+      if (manual) return manual;
+      const deadlineA = gameDeadlineMs(a.game, a.status);
+      const deadlineB = gameDeadlineMs(b.game, b.status);
+      if (deadlineA !== deadlineB) return deadlineA < deadlineB ? -1 : 1;
+      return String(a.game.zh_title || a.game.name || '').localeCompare(String(b.game.zh_title || b.game.name || ''), 'zh-CN');
     });
 
     // 💡 优化 3：使用 React.memo 避免父组件状态变更时，未发生数据改变的卡片无意义重渲染
