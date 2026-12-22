@@ -1982,7 +1982,7 @@
       "short_description": "12月14日转付费",
       "end_date": "2026-12-13T16:00:00Z",
       "platform": "Steam",
-      "original_price": "¥ 25.00",
+      "original_price": "",
       "title_url": "https://store.steampowered.com/app/2585860/Ruins_To_Fortress/",
       "button_url": "",
       "sort_order": "",
@@ -2198,6 +2198,9 @@
     "status": "invalid"
   },
   "5767280": {
+    "status": "invalid"
+  },
+  "5557680": {
     "status": "invalid"
   }
 }
