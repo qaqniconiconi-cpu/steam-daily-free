@@ -2075,7 +2075,7 @@
     "status": "invalid"
   },
   "1221830": {
-    "status": "valid",
+    "status": "expired",
     "type": "to_paid",
     "details": {
       "steam_id": "1221830",
@@ -2093,7 +2093,7 @@
     }
   },
   "1282110": {
-    "status": "valid",
+    "status": "expired",
     "type": "to_paid",
     "details": {
       "steam_id": "1282110",
