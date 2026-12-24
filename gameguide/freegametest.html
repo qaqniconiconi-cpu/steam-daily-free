@@ -1055,6 +1055,16 @@
     });
 
     // 💡 优化 3：使用 React.memo 避免父组件状态变更时，未发生数据改变的卡片无意义重渲染
+    // 浏览器会把自定义客户端协议当成页面链接交给搜索引擎，导致生成 /m/gameguide/... 这类错误 URL。
+    // 客户端协议只在用户点击时通过 JS 调起，不放在 HTML 的 href 属性里。
+    const isAppProtocolUrl = (url) => /^(?:steam|com\.epicgames\.launcher):\/\//i.test(String(url || '').trim());
+    const openAppProtocol = (url) => {
+        const target = String(url || '').trim();
+        if (!isAppProtocolUrl(target)) return false;
+        window.location.href = target;
+        return true;
+    };
+
     const GameCard = React.memo(function GameCard({ game, status, onClaim, colorTheme }) {
         const platformRaw = String(game.platform || '').toLowerCase();
         const maybeLink = String(game.link || '').trim();
@@ -1084,6 +1094,8 @@
         const titleHref = explicitTitleUrl || defaultWebUrl || externalFallbackUrl || '#';
         const imageHref = titleHref;
         const finalHref = explicitButtonUrl || externalFallbackUrl || (isUpcoming ? defaultWebUrl : defaultClientUrl) || defaultWebUrl || '#';
+        const titleIsAppProtocol = isAppProtocolUrl(titleHref);
+        const finalIsAppProtocol = isAppProtocolUrl(finalHref);
         const isHttpUrl = (u) => /^https?:\/\//i.test(String(u || ''));
         const isExternalLinkCard = !!externalFallbackUrl && !game.steam_id && !game.epic_slug;
         const finalTarget = isHttpUrl(finalHref) ? "_blank" : "_self";
@@ -1152,8 +1164,14 @@
                 </div>
             
                 {/* 💡 补回埋点 1：图片点击 */}
-                <a href={imageHref} target={titleTarget} rel={titleTarget === "_blank" ? "noreferrer" : undefined} title={titleZh}
-                   onClick={() => trackEvent('game_click', { game_name: titleZh, platform: platformName, path: isExternalLinkCard ? 'external_link_img' : 'web_store_img', status: status })}
+                <a href={titleIsAppProtocol ? undefined : imageHref} target={titleTarget} rel={titleTarget === "_blank" ? "noreferrer" : undefined} title={titleZh}
+                   onClick={(event) => {
+                       if (titleIsAppProtocol) {
+                           event.preventDefault();
+                           openAppProtocol(imageHref);
+                       }
+                       trackEvent('game_click', { game_name: titleZh, platform: platformName, path: isExternalLinkCard ? 'external_link_img' : 'web_store_img', status: status });
+                   }}
                    className="game-card-cover block relative bg-[#000] border border-white/5 z-10 rounded-none shadow-2xl cursor-pointer overflow-hidden">
                     <img 
                         loading="lazy" 
@@ -1178,8 +1196,14 @@
                     {/* 上部：标题和描述 */}
                     <div className="flex flex-col gap-2">
                         {/* 💡 补回埋点 2：标题点击 */}
-                        <a href={titleHref} target={titleTarget} rel={titleTarget === "_blank" ? "noreferrer" : undefined} title={titleZh}
-                           onClick={() => trackEvent('game_click', { game_name: titleZh, platform: platformName, path: isExternalLinkCard ? 'external_link_title' : 'web_store', status: status })}
+                        <a href={titleIsAppProtocol ? undefined : titleHref} target={titleTarget} rel={titleTarget === "_blank" ? "noreferrer" : undefined} title={titleZh}
+                           onClick={(event) => {
+                               if (titleIsAppProtocol) {
+                                   event.preventDefault();
+                                   openAppProtocol(titleHref);
+                               }
+                               trackEvent('game_click', { game_name: titleZh, platform: platformName, path: isExternalLinkCard ? 'external_link_title' : 'web_store', status: status });
+                           }}
                            className="text-lg sm:text-xl font-black text-white line-clamp-2 sm:line-clamp-1 hover:text-[#9F70FA] transition-colors tracking-tight">
                             {titleZh}
                         </a>
@@ -1213,10 +1237,11 @@
                             )}
                             
                             {/* 💡 补回埋点 3：领取按钮点击 */}
-                            <a href={finalHref} target={finalTarget} rel={finalTarget === "_blank" ? "noreferrer" : undefined}
+                            <a href={finalIsAppProtocol ? undefined : finalHref} target={finalTarget} rel={finalTarget === "_blank" ? "noreferrer" : undefined}
                                onClick={(event) => {
                                    const steamId = String(game.steam_id || '');
-                                   if (!isUpcoming && window.matchMedia('(max-width: 767px)').matches) {
+                                   const isMobile = window.matchMedia('(max-width: 767px)').matches;
+                                   if (!isUpcoming && isMobile) {
                                        if (isSteam && /^\d+$/.test(steamId)) {
                                            event.preventDefault();
                                            onClaim({ title: titleZh, platform: 'Steam', clientUrl: `steam://store/${steamId}`, webUrl: `https://store.steampowered.com/login/?redir=${encodeURIComponent(`app/${steamId}/`)}` });
@@ -1228,6 +1253,12 @@
                                            onClaim({ title: titleZh, platform: 'Epic', clientUrl: `com.epicgames.launcher://store/p/${epicSlug}`, webUrl: `https://store.epicgames.com/zh-CN/p/${epicSlug}` });
                                            return;
                                        }
+                                   }
+                                   if (finalIsAppProtocol) {
+                                       event.preventDefault();
+                                       trackEvent('game_click', { game_name: titleZh, platform: platformName, path: finalPath, status: status });
+                                       openAppProtocol(finalHref);
+                                       return;
                                    }
                                    trackEvent('game_click', { game_name: titleZh, platform: platformName, path: finalPath, status: status });
                                }}
@@ -1404,8 +1435,8 @@
                 )}
 
 
-                <a
-                    href={steamClientUrl}
+                <button
+                    type="button"
                     aria-label={`打开 ${deal.name} 的 Steam 商店`}
                     onMouseEnter={(e) => showFloatingTooltip(`客户端内打开 ${deal.name}`, e.currentTarget, 'right')}
                     onMouseLeave={hideFloatingTooltip}
@@ -1414,17 +1445,17 @@
                     onClick={(e) => {
                         e.stopPropagation();
                         if (window.matchMedia('(max-width: 767px)').matches && /^\d+$/.test(String(deal.id))) {
-                            e.preventDefault();
                             hideFloatingTooltip();
                             onSteamChoice({ title: deal.name, platform: 'Steam', clientUrl: steamClientUrl, webUrl: steamWebUrl, mode: 'deal', deal });
                             return;
                         }
                         reportDealClick('steam_client');
+                        openAppProtocol(steamClientUrl);
                     }}
                     className="steam-client-mini-btn absolute z-40 inline-flex h-11 w-11 sm:h-8 sm:w-8 items-center justify-center rounded-md border border-[#58a6ff]/35 bg-[#1b2838]/90 text-white shadow-[0_8px_22px_rgba(0,0,0,0.42)] backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-[#66c0f4] hover:bg-[#25618b] hover:shadow-[0_0_18px_rgba(102,192,244,0.26)] active:translate-y-0"
                 >
                     <SteamIcon className="w-4 h-4 shrink-0" />
-                </a>
+                </button>
 
                 <div className="p-4 flex-grow flex flex-col justify-between z-10">
                     <div>
@@ -2100,7 +2131,11 @@
                     <h2 id="claim-dialog-title" className="pr-10 text-lg font-black text-white">{claimGame.mode === 'deal' ? '选择打开方式' : '选择领取方式'}</h2>
                     <p className="mt-2 text-sm text-neutral-300 break-words">{claimGame.title}</p>
                     <div className="mt-5 grid gap-3">
-                        <a href={claimGame.clientUrl} onClick={() => handleStoreChoice('client_app')} className="store-choice-action flex min-h-11 items-center justify-center border border-white/20 bg-white/[0.05] px-3 text-sm font-bold text-white">打开 {claimGame.platform} 客户端</a>
+                        <button type="button" onClick={() => {
+                            const clientUrl = claimGame.clientUrl;
+                            handleStoreChoice('client_app');
+                            openAppProtocol(clientUrl);
+                        }} className="store-choice-action flex min-h-11 items-center justify-center border border-white/20 bg-white/[0.05] px-3 text-sm font-bold text-white">打开 {claimGame.platform} 客户端</button>
                         <a href={claimGame.webUrl} onClick={() => handleStoreChoice('web_store')} className="store-choice-action flex min-h-11 items-center justify-center border border-white/20 bg-white/[0.05] px-3 text-sm font-bold text-white">{claimGame.mode === 'deal' ? '前往 Steam 官网' : `登录${claimGame.platform.toLowerCase()}官网领取`}</a>
                     </div>
                     <p className="mt-3 text-xs text-neutral-400">{claimGame.platform === 'Steam' ? '若无法跳转或页面加载失败，请先加速 Steam 后重试。' : '进入游戏页面后点击领取，按提示登录。'}</p>
