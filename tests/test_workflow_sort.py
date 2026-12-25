@@ -41,5 +41,17 @@ class WorkflowSortTest(unittest.TestCase):
         )
 
 
+    def test_revealed_holiday_game_replaces_placeholder_by_offer_key(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/update_games.yml").read_text(encoding="utf-8")
+        source = workflow.split("          import requests", 1)[1].split("\n          EOF", 1)[0]
+        source = "import requests" + "\n".join(line[10:] for line in source.splitlines())
+        tree = ast.parse(source)
+        function = next(node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef) and node.name == "item_identity")
+        scope = {}
+        exec(compile(ast.Module(body=[function], type_ignores=[]), "<workflow identity>", "exec"), scope)
+        placeholder = {'epic_offer_key': 'epic:holidaysale-mysterygame10-2026', 'zh_title': 'Epic 圣诞神秘游戏 10（待揭晓）'}
+        revealed = {'epic_offer_key': 'epic:holidaysale-mysterygame10-2026', 'epic_slug': 'revealed-game-slug', 'zh_title': 'Revealed Game'}
+        self.assertEqual(scope['item_identity'](placeholder), scope['item_identity'](revealed))
+
 if __name__ == "__main__":
     unittest.main()

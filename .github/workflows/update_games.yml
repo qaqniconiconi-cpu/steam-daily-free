@@ -803,7 +803,7 @@ jobs:
               return False
 
           def item_identity(item):
-              for k in ('steam_id', 'epic_slug', 'custom_url', 'url', 'link', 'id', 'zh_title', 'name', 'title'):
+              for k in ('steam_id', 'epic_offer_key', 'epic_slug', 'custom_url', 'url', 'link', 'id', 'zh_title', 'name', 'title'):
                   v = item.get(k) if isinstance(item, dict) else None
                   if v:
                       return f"{k}:{str(v).strip().lower()}"
@@ -1076,6 +1076,7 @@ jobs:
                                       "start_date": promotion['start_date'],
                                       "end_date": forced_info.get('end_date') or promotion['end_date'],
                                       "platform": "Epic Games", "epic_slug": slug, "type": g_type,
+                                      "epic_offer_key": f"epic:{str(item.get('urlSlug') or '').strip().lower()}" if is_holiday_mystery_offer(item) else '',
                                       "is_upcoming": promotion['is_upcoming'],
                                       "title_url": forced_info.get('title_url', ''),
                                       "button_url": forced_info.get('button_url', ''),
