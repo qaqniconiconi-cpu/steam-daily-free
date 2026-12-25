@@ -41,6 +41,23 @@ class WorkflowSortTest(unittest.TestCase):
         )
 
 
+    def test_legacy_epic_record_and_new_record_share_aliases(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/update_games.yml").read_text(encoding="utf-8")
+        source = workflow.split("          import requests", 1)[1].split("\n          EOF", 1)[0]
+        source = "import requests" + "\n".join(line[10:] for line in source.splitlines())
+        tree = ast.parse(source)
+        functions = [
+            node for node in ast.walk(tree)
+            if isinstance(node, ast.FunctionDef) and node.name in {"item_identity", "item_aliases"}
+        ]
+        scope = {}
+        exec(compile(ast.Module(body=functions, type_ignores=[]), "<workflow identity>", "exec"), scope)
+        old_record = {"epic_slug": "sea-of-stars-sunset-edition-c9cf97"}
+        new_record = {
+            "epic_slug": "sea-of-stars-sunset-edition-c9cf97",
+            "epic_offer_key": "epic:holidaysale-mysterygame9-2026",
+        }
+        self.assertTrue(scope["item_aliases"](old_record) & scope["item_aliases"](new_record))
     def test_revealed_holiday_game_replaces_placeholder_by_offer_key(self):
         workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/update_games.yml").read_text(encoding="utf-8")
         source = workflow.split("          import requests", 1)[1].split("\n          EOF", 1)[0]

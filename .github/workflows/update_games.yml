@@ -809,16 +809,29 @@ jobs:
                       return f"{k}:{str(v).strip().lower()}"
               return ''
 
+          def item_aliases(item):
+              # Keep legacy records and newly generated records deduplicated even
+              # when one has only epic_slug and the other has epic_offer_key.
+              aliases = set()
+              primary = item_identity(item)
+              if primary:
+                  aliases.add(primary)
+              if isinstance(item, dict):
+                  for key in ('epic_slug', 'epic_offer_key'):
+                      value = item.get(key)
+                      if value:
+                          aliases.add(f"{key}:{str(value).strip().lower()}")
+              return aliases
+
           def append_unique(target, item, seen):
               if item_is_blacklisted(item) or item_is_expired(item):
                   return False
-              key = item_identity(item)
-              if key and key not in seen:
+              aliases = item_aliases(item)
+              if aliases and not aliases.intersection(seen):
                   target.append(item)
-                  seen.add(key)
+                  seen.update(aliases)
                   return True
               return False
-
           def route_game_item(obj, g_type, final_games, final_intel, seen_games, seen_intel):
               if not obj:
                   return
