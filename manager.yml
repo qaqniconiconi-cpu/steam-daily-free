@@ -1,78 +1,4 @@
 add:
-  - link: "https://store.epicgames.com/p/next-game-c139be"
-    name: "Zi"
-    type: "100_off"
-    platform: "epic"
-    desc: "3D 休闲坦克射击游戏，含智能敌人、首领战和地图编辑器。"
-    end_date: "2026-12-14T19:00:00Z"
-    thumbnail: "https://cdn1.epicgames.com/spt-assets/46bc436a0a2144edbc86b1c43024eaed/zi-1fvy3.png"
-
-  - link: "https://store.epicgames.com/p/julai-03ca17"
-    name: "Julai"
-    type: "100_off"
-    platform: "epic"
-    desc: "快节奏科幻沙盒射击，可探索太空、改装飞船并挑战敌人。"
-    end_date: "2026-12-14T19:00:00Z"
-    thumbnail: "https://cdn1.epicgames.com/spt-assets/26bfcd380ea544fa85671bc2a8598fbc/julai-12vi3.png"
-
-  - link: "https://store.epicgames.com/p/skull-and-bones--deluxe-edition"
-    name: "碧海黑帆：豪华版（Skull and Bones Deluxe Edition）"
-    type: "100_off"
-    platform: "epic"
-    desc: "Epic 美区官方限时免费，领取后永久保留；国区未出现在官方活动列表，请先确认账号地区可领取。"
-    start_date: "2026-12-10T16:00:00.000Z"
-    end_date: "2026-12-17T16:00:00.000Z"
-    offer_id: "641526672f1141f68b0c0d2ae293e523"
-    thumbnail: "https://cdn1.epicgames.com/offer/0c05e0889c3e42a4be1d81077d6e653a/EGST_Edition_Thumbnail_1920X1080_1920x1080-2d37d0c820514baa97ee137291b9b4c9"
-
-  - link: "https://store.steampowered.com/app/204450/"
-    name: "狂野西部：枪手（Call of Juarez Gunslinger）"
-    type: "100_off"
-    platform: "steam"
-    desc: "Steam 限时免费，领取后永久保留。"
-    end_date: "2026-12-11T18:00:00Z"
-    thumbnail: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/204450/header.jpg?t=1794323968"
-
-  - link: "https://store.epicgames.com/p/my-time-at-sandrock"
-    name: "沙石镇时光（My Time at Sandrock）"
-    type: "100_off"
-    platform: "epic"
-    desc: "Epic 官方限时免费，领取后永久保留。"
-    start_date: "2026-12-17T16:00:00.000Z"
-    end_date: "2026-12-18T16:00:00.000Z"
-    offer_id: "b5d4165634b946f2a40e5162a7b6288f"
-    thumbnail: "https://cdn1.epicgames.com/offer/e65d8864e0e84d6eb7fe228b2041c15f/EGS_MyTimeatSandrock_PatheaGames_S1_2560x1440-12c91c4639a51adc5d9064f72a35efe5"
-
-  # Official date only; end_date is an editorial cutoff at the start of that day in Asia/Shanghai.
-  - link: "https://store.steampowered.com/app/2585860/Ruins_To_Fortress/"
-    name: "废墟化为堡垒（Ruins To Fortress）"
-    type: "to_paid"
-    platform: "steam"
-    desc: "12月14日转付费"
-    end_date: "2026-12-13T16:00:00Z"
-    thumbnail: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2585860/0523e22c17339bc10f3349d4b260726d3835a036/header.jpg?t=1795893192"
-    conversion_date: "2026-12-14"
-
-  # Official date only; end_date is an editorial cutoff at the start of that day in Asia/Shanghai.
-  - link: "https://store.steampowered.com/app/1221830/"
-    name: "Farmer Pug Dash"
-    type: "to_paid"
-    platform: "steam"
-    desc: "12月24日转付费"
-    conversion_date: "2026-12-24"
-    end_date: "2026-12-23T16:00:00Z"
-    thumbnail: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1221830/header.jpg?t=1796672194"
-
-  # Official date only; end_date is an editorial cutoff at the start of that day in Asia/Shanghai.
-  - link: "https://store.steampowered.com/app/1282110/"
-    name: "Escape Initiative"
-    type: "to_paid"
-    platform: "steam"
-    desc: "12月24日转付费"
-    conversion_date: "2026-12-24"
-    end_date: "2026-12-23T16:00:00Z"
-    thumbnail: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1282110/header.jpg?t=1796672158"
-
   - link: "https://store.steampowered.com/app/844890/"
     name: "战舰世界：石锤号入门包（免费 DLC）"
     type: "100_off"
@@ -82,16 +8,6 @@ add:
     thumbnail: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/844890/c6b82804ac904eced60c18bbc650774f0839b6a8/header.jpg?t=1794565828"
     is_dlc: true
 
-  - link: "https://store.steampowered.com/app/3896600/"
-    name: "Edge of Memories：经典服装包（免费 DLC）"
-    type: "100_off"
-    platform: "steam"
-    desc: "限免 DLC，需《Edge of Memories》本体；为 Ysoris 与 Nekaroo 提供《Edge of Eternity》经典造型。"
-    end_date: "2026-12-17T09:00:00Z"
-    thumbnail: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3896600/c642f064adfd68ef6fdd21b176738aed9329a4df/header.jpg?t=1796288552"
-    is_dlc: true
-
-  # Official date only; editorial cutoff at the start of Dec 31 in Asia/Shanghai.
   - link: "https://store.steampowered.com/app/2841140/"
     name: "潜水员戴夫：哥斯拉内容包（免费 DLC）"
     type: "100_off"
@@ -183,16 +99,6 @@ add:
     thumbnail: "https://www.gamerpower.com/offers/1/6b1a056d75138.jpg"
 
   # Mystery game remains an upcoming teaser until Epic reveals the product.
-  - link: "https://store.epicgames.com/zh-CN/free-games"
-    name: "Epic 每日神秘游戏（12月19日）"
-    type: "upcoming"
-    platform: "epic"
-    desc: "Epic 官方神秘游戏预告，具体名称尚未揭晓；预计北京时间 12 月 19 日 00:00 解锁。"
-    end_date: "2026-12-18T16:00:00Z"
-    offer_id: "b5d4165634b946f2a40e5162a7b6288f"
-    thumbnail: "https://cdn1.epicgames.com/offer/d5241c76f178492ea1540fce45616757/free-games-teaser-1200x1600_1200x1600-a148525911534c89b68b79a95df09121"
-
-
 disable:
   - "640700"
   - "3144950"
