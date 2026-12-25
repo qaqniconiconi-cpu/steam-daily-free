@@ -171,6 +171,57 @@ def product_slug(item):
     return url.rsplit("/", 1)[-1] if url else None
 
 
+def is_holiday_mystery_offer(item):
+    """Return whether an Epic catalog item belongs to the Holiday Sale mystery series."""
+    url_slug = str((item or {}).get("urlSlug") or "").strip().lower()
+    return bool(re.fullmatch(r"holidaysale-mysterygame\d+-\d{4}", url_slug))
+
+
+def epic_mystery_placeholder(item, promotion):
+    """Build a publishable upcoming card for an unrevealed Holiday Sale mystery game.
+
+    Epic exposes the next mystery game's promotion window before it exposes a product
+    slug. The placeholder deliberately links to the official free-games hub instead
+    of inventing a product URL or game name.
+    """
+    if not promotion or not promotion.get("is_upcoming") or not is_holiday_mystery_offer(item):
+        return None
+
+    url_slug = str(item.get("urlSlug") or "").strip().lower()
+    match = re.search(r"mysterygame(\d+)", url_slug, re.I)
+    if not match:
+        return None
+
+    number = match.group(1)
+    start = utc_date(promotion.get("start_date"))
+    beijing_start = start.astimezone(timezone(timedelta(hours=8))) if start else None
+    start_label = beijing_start.strftime("%m月%d日 %H:%M") if beijing_start else "活动开始时"
+
+    thumbnail = ""
+    for image in item.get("keyImages", []) or []:
+        if isinstance(image, dict) and image.get("url"):
+            thumbnail = image["url"]
+            if image.get("type") in {"OfferImageWide", "Thumbnail", "OfferImageTall"}:
+                break
+
+    return {
+        "zh_title": f"Epic 圣诞神秘游戏 {number}（待揭晓）",
+        "thumbnail": thumbnail,
+        "short_description": f"Epic 圣诞神秘游戏第 {number} 弹，预计北京时间 {start_label} 解锁；具体名称待官方揭晓。",
+        "original_price": "",
+        "start_date": promotion.get("start_date", ""),
+        "end_date": promotion.get("end_date", ""),
+        "platform": "Epic Games",
+        "epic_slug": "",
+        "type": "upcoming",
+        "is_upcoming": True,
+        "title_url": "https://store.epicgames.com/zh-CN/free-games",
+        "button_url": "https://store.epicgames.com/zh-CN/free-games",
+        "sort_order": "",
+        "epic_offer_key": f"epic:{url_slug}",
+    }
+
+
 class ProductPage(HTMLParser):
     def __init__(self):
         super().__init__()

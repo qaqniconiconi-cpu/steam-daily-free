@@ -5,7 +5,7 @@ from pathlib import Path
 
 class WorkflowSortTest(unittest.TestCase):
     def test_upcoming_stays_last_even_with_smaller_manual_order(self):
-        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/update_games.yml").read_text()
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/update_games.yml").read_text(encoding="utf-8")
         source = workflow.split("          import requests", 1)[1].split("\n          EOF", 1)[0]
         source = "import requests" + "\n".join(line[10:] for line in source.splitlines())
         tree = ast.parse(source)

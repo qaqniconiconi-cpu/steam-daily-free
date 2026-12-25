@@ -6,8 +6,9 @@ from pathlib import Path
 from unittest.mock import Mock
 
 from scripts.epic_sources import (
-    FEEDS, KeylolPost, discover_candidates, epic_url, free_promotion, page_giveaway,
-    product_slug, product_urls, read_queue, utc_date, verify_candidates, write_queue,
+    FEEDS, KeylolPost, discover_candidates, epic_mystery_placeholder, epic_url,
+    free_promotion, is_holiday_mystery_offer, page_giveaway, product_slug, product_urls,
+    read_queue, utc_date, verify_candidates, write_queue,
 )
 
 
@@ -38,6 +39,35 @@ def response(text, url=URL):
 
 
 class EpicSourcesTest(unittest.TestCase):
+    def test_unrevealed_holiday_mystery_gets_safe_upcoming_placeholder(self):
+        item = {
+            "title": "Mystery Game 10 - Holiday Sale 2026",
+            "urlSlug": "holidaysale-mysterygame10-2026",
+            "productSlug": [],
+            "keyImages": [{"type": "OfferImageWide", "url": "https://cdn.example/teaser.jpg"}],
+        }
+        promotion = {
+            "is_upcoming": True,
+            "start_date": "2026-12-25T16:00:00+00:00",
+            "end_date": "2026-12-26T16:00:00+00:00",
+        }
+
+        self.assertTrue(is_holiday_mystery_offer(item))
+        self.assertIsNone(product_slug(item))
+        result = epic_mystery_placeholder(item, promotion)
+        self.assertEqual(result["zh_title"], "Epic 圣诞神秘游戏 10（待揭晓）")
+        self.assertTrue(result["is_upcoming"])
+        self.assertEqual(result["type"], "upcoming")
+        self.assertEqual(result["epic_slug"], "")
+        self.assertEqual(result["title_url"], "https://store.epicgames.com/zh-CN/free-games")
+        self.assertIn("12月26日 00:00", result["short_description"])
+
+    def test_non_holiday_missing_slug_is_not_published_as_placeholder(self):
+        item = {"title": "Mystery Game", "urlSlug": "some-other-offer"}
+        promotion = {"is_upcoming": True, "start_date": "2026-12-25T16:00:00Z", "end_date": "2026-12-26T16:00:00Z"}
+        self.assertFalse(is_holiday_mystery_offer(item))
+        self.assertIsNone(epic_mystery_placeholder(item, promotion))
+
     def test_current_sale_does_not_hide_second_future_free_offer(self):
         item = {"promotions": {
             "promotionalOffers": [{"promotionalOffers": [offer("2026-10-19T15:00:00Z", "2026-11-02T16:00:00Z", 70)]}],

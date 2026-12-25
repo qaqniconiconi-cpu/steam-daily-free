@@ -47,7 +47,8 @@ jobs:
           import urllib.parse
           import html
           from datetime import datetime, timedelta
-          from scripts.epic_sources import (discover_candidates, epic_url, free_promotion, product_slug,
+          from scripts.epic_sources import (discover_candidates, epic_mystery_placeholder,
+                                           epic_url, free_promotion, is_holiday_mystery_offer, product_slug,
                                            read_queue, utc_date, verify_candidates, write_queue)
 
           HEADERS = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36', 'Accept-Language': 'zh-CN,zh;q=0.9'}
@@ -1053,32 +1054,39 @@ jobs:
                           try:
                               promotion = free_promotion(item)
                               slug = product_slug(item)
-                              if not promotion or not slug or slug in BLACKLIST or slug in processed_slugs:
+                              placeholder = epic_mystery_placeholder(item, promotion)
+                              record_key = slug or (placeholder or {}).get('epic_offer_key', '')
+                              if not promotion or not record_key or record_key in BLACKLIST or record_key in processed_slugs:
                                   continue
-                              if not is_epic_free_game(item):
+                              if not is_epic_free_game(item) and not is_holiday_mystery_offer(item):
                                   continue
-                              img = next((i.get('url') for i in item.get('keyImages', []) if i.get('type') in ['OfferImageWide', 'Thumbnail']), "")
-                              forced_info = next((f for f in FORCED_EPIC if f.get('epic_slug') == slug), None) or {}
-                              g_type = forced_info.get('type', '100_off')
-                              game_obj = {
-                                  "zh_title": forced_info.get('zh_title') or item.get('title', slug),
-                                  "thumbnail": forced_info.get('_custom_thumb') or img,
-                                  "short_description": forced_info.get('_custom_desc') or item.get('description') or item.get('shortDescription') or '',
-                                  "original_price": forced_info.get('original_price') or item.get('price', {}).get('totalPrice', {}).get('fmtPrice', {}).get('originalPrice', ''),
-                                  "start_date": promotion['start_date'],
-                                  "end_date": forced_info.get('end_date') or promotion['end_date'],
-                                  "platform": "Epic Games", "epic_slug": slug, "type": g_type,
-                                  "is_upcoming": promotion['is_upcoming'],
-                                  "title_url": forced_info.get('title_url', ''),
-                                  "button_url": forced_info.get('button_url', ''),
-                                  "sort_order": forced_info.get('sort_order', '')
-                              }
+                              if placeholder:
+                                  game_obj = placeholder
+                                  forced_info = {}
+                                  g_type = 'upcoming'
+                              else:
+                                  img = next((i.get('url') for i in item.get('keyImages', []) if i.get('type') in ['OfferImageWide', 'Thumbnail']), "")
+                                  forced_info = next((f for f in FORCED_EPIC if f.get('epic_slug') == slug), None) or {}
+                                  g_type = forced_info.get('type', '100_off')
+                                  game_obj = {
+                                      "zh_title": forced_info.get('zh_title') or item.get('title', slug),
+                                      "thumbnail": forced_info.get('_custom_thumb') or img,
+                                      "short_description": forced_info.get('_custom_desc') or item.get('description') or item.get('shortDescription') or '',
+                                      "original_price": forced_info.get('original_price') or item.get('price', {}).get('totalPrice', {}).get('fmtPrice', {}).get('originalPrice', ''),
+                                      "start_date": promotion['start_date'],
+                                      "end_date": forced_info.get('end_date') or promotion['end_date'],
+                                      "platform": "Epic Games", "epic_slug": slug, "type": g_type,
+                                      "is_upcoming": promotion['is_upcoming'],
+                                      "title_url": forced_info.get('title_url', ''),
+                                      "button_url": forced_info.get('button_url', ''),
+                                      "sort_order": forced_info.get('sort_order', '')
+                                  }
                               before = len(final_games) + len(final_intel['to_paid']) + len(final_intel['freeplay'])
                               route_game_item(game_obj, 'upcoming' if promotion['is_upcoming'] else g_type, final_games, final_intel, seen_games, seen_intel)
                               after = len(final_games) + len(final_intel['to_paid']) + len(final_intel['freeplay'])
                               if after > before:
                                   epic_added += 1
-                              processed_slugs.add(slug)
+                              processed_slugs.add(record_key)
                           except Exception as e:
                               print(f"⚠️ Epic 单条活动解析失败 {item.get('title', '')}: {repr(e)}")
                   except Exception as e:
