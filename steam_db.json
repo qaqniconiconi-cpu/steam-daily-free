@@ -1994,7 +1994,7 @@
     "status": "invalid"
   },
   "844890": {
-    "status": "valid",
+    "status": "expired",
     "type": "100_off",
     "details": {
       "steam_id": "844890",
@@ -2003,7 +2003,7 @@
       "short_description": "限免 DLC，需《战舰世界》Steam 版本体；包含石锤号战列舰及入门补给。",
       "end_date": "2026-12-25T18:00:00Z",
       "platform": "Steam",
-      "original_price": "¥ 151.25",
+      "original_price": "",
       "title_url": "https://store.steampowered.com/app/844890/",
       "button_url": "",
       "sort_order": "",
