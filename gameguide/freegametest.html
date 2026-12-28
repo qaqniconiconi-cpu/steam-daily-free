@@ -346,6 +346,7 @@
         .stm-media { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
         .stm-media-item { position: absolute; inset: 0; opacity: 0; transition: opacity 0.15s ease; }
         .stm-media-item img { width: 100%; height: 100%; object-fit: contain; object-position: center; display: block; }
+        .deal-media-image { backface-visibility: hidden; transform: translateZ(0); }
         
         .stm-inds { position: absolute; bottom: 6px; left: 0; right: 0; display: flex; justify-content: center; gap: 4px; z-index: 30; pointer-events: none; opacity: 0; transition: opacity 0.3s ease; }
         .stm-scrubber:hover .stm-inds { opacity: 1; }
@@ -698,6 +699,7 @@
         </section>
     </main>
 </div>
+    <script src="./deal-utils.js"></script>
     <script type="text/babel">
     const { useState, useEffect, useMemo, useRef } = React;
 
@@ -984,6 +986,7 @@
     const PowerIcon = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path><line x1="12" y1="2" x2="12" y2="12"></line></svg>;
 
     // SVGs for missing images
+    const DEAL_UTILS = window.DealUtils;
     const NO_IMAGE_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='140'%3E%3Crect width='280' height='140' fill='%23121215'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%239F70FA' font-size='14'%3ENo Image%3C/text%3E%3C/svg%3E";
 
     const formatTimeLabel = (dateStr, status, startDateStr) => {
@@ -1279,22 +1282,19 @@
       const isNewLow = deal.discount >= 90; 
       const qualityClass = isNewLow ? "card-legendary" : (isHistoryLow ? "card-epic" : "card-normal");
 
-      // 💡 构造合并图片序列：封面图 + 多张截图
-      const images = useMemo(() => {
-          let imgs = [deal.img];
-          if (deal.screenshots && deal.screenshots.length > 0) {
-              imgs.push(...deal.screenshots);
-          }
-          return imgs.slice(0, 5); // 控制最大 5 张，与 CSS zone 配置保持一致
-      }, [deal.img, deal.screenshots]);
-      
+      // 只在卡片进入鼠标悬停状态时挂载截图，避免长列表一次性创建数千张图片。
+      // 封面图始终保留，滚动离开再回来时不会因为浏览器回收图片纹理而出现黑块。
+      const images = useMemo(() => DEAL_UTILS.getDealImages(deal, 5), [deal.img, deal.fallbackImg, deal.screenshots]);
+      const [mediaExpanded, setMediaExpanded] = useState(false);
+      const previewImages = mediaExpanded ? images : images.slice(0, 1);
+      const hasMultiple = mediaExpanded && images.length > 1;
+      const zoneWidth = hasMultiple ? (100 / images.length) : 100;
+
       const handleImageError = (event, index) => {
           const image = event.currentTarget;
           const fallback = index === 0 ? deal.fallbackImg : null;
           image.src = fallback && image.src !== fallback && image.src !== NO_IMAGE_SVG ? fallback : NO_IMAGE_SVG;
       };
-      const hasMultiple = images.length > 1;
-      const zoneWidth = hasMultiple ? (100 / images.length) : 100;
       const steamWebUrl = `https://store.steampowered.com/app/${deal.id}`;
       const steamClientUrl = `steam://store/${deal.id}`;
 
@@ -1369,6 +1369,8 @@
                     target="_blank"
                     rel="noreferrer"
                     aria-label={`查看 ${deal.name} 游戏图片`}
+                    onMouseEnter={() => setMediaExpanded(true)}
+                    onMouseLeave={() => setMediaExpanded(false)}
                     onClick={(event) => {
                         event.preventDefault();
                         const zone = event.target.closest('.stm-zone');
@@ -1376,7 +1378,7 @@
                     }}
                     className={`block relative w-full aspect-video overflow-hidden bg-[#0a0a0c] stm-scrubber ${hasMultiple ? 'has-multiple' : ''}`}
                 >
-                    {/* 区域热区 */}
+                    {/* 区域热区只在悬停时挂载，减少长列表的图片节点和浏览器内存压力 */}
                     {hasMultiple && images.map((_, i) => (
                         <div key={`zone-${i}`} data-image-index={i} className={`stm-zone stm-zone-${i+1}`} style={{ left: `${i * zoneWidth}%`, width: `${zoneWidth}%` }}></div>
                     ))}
@@ -1386,17 +1388,17 @@
 
                     {/* 媒体层 */}
                     <div className="stm-media">
-                        {images.map((src, i) => (
-                            <div key={`img-${i}`} className={`stm-media-item stm-item-${i+1}`}>
-                                {/* ✨ 这里是为你修复并加入的 SEO 图片优化 ✨ */}
-                                <img 
-                                    loading="lazy" 
-                                    decoding="async" 
-                                    src={src} 
-                                    alt={`${deal.name} - Steam史低特惠折扣 | 外星仔加速器`} 
+                        {previewImages.map((src, i) => (
+                            <div key={`img-${src}`} className={`stm-media-item stm-item-${i+1}`}>
+                                <img
+                                    loading="lazy"
+                                    decoding="auto"
+                                    fetchPriority={i === 0 ? 'high' : 'low'}
+                                    src={src}
+                                    alt={`${deal.name} - Steam史低特惠折扣 | 外星仔加速器`}
                                     width="460"
                                     height="215"
-                                    className="w-full h-full object-contain z-10"
+                                    className="deal-media-image w-full h-full object-contain z-10"
                                     onError={(event) => handleImageError(event, i)}
                                 />
                             </div>
@@ -1534,7 +1536,7 @@
       );
     });
 
-    function DealsControlPanel({ sortType, setSortType, historyLowOnly, setHistoryLowOnly }) {
+    function DealsControlPanel({ sortType, setSortType, historyLowOnly, setHistoryLowOnly, categoryFilter, setCategoryFilter, categoryCounts }) {
         const handleSortClick = (tabId) => {
             let newSortType = tabId;
             if (tabId === 'price') newSortType = sortType === 'price-asc' ? 'price-desc' : 'price-asc';
@@ -1543,25 +1545,43 @@
             trackEvent('click_filter_sort', { sort_type: newSortType });
         };
 
+        const handleCategoryClick = (category) => {
+            setCategoryFilter(category);
+            trackEvent('click_filter_category', { category });
+        };
+
+        const categoryOptions = [{ id: 'all', label: '全部' }].concat(DEAL_UTILS.CATEGORY_DEFINITIONS.map(item => ({ id: item.id, label: item.label })));
+
         return (
-            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 w-full mb-8 border-b border-white/5 pb-6">
-                <h2 className="text-xl font-bold text-white flex items-center gap-3"><SteamIcon className="light-section-icon w-6 h-6 text-[#58a6ff]" /> 热销折扣榜单</h2>
-                <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-                    <div className="flex w-full sm:w-auto bg-[#121215]/80 border border-white/10 rounded-xl p-1.5">
-                        {[ {id: 'recommend', label: '综合推荐'}, {id: 'discount', label: '折扣'}, {id: 'price', label: '价格'} ].map(tab => {
-                            const active = sortType.startsWith(tab.id);
-                            const label = tab.id === 'price' ? (sortType === 'price-asc' ? '价格 ↑' : '价格 ↓') : (tab.id === 'discount' ? (sortType === 'discount-desc' ? '折扣 ↓' : '折扣 ↑') : tab.label);
-                            return <button key={tab.id} onClick={() => handleSortClick(tab.id)} className={`flex-1 sm:flex-none min-h-11 px-2 sm:px-4 py-2 text-[13px] font-bold rounded-lg transition-all duration-300 select-none outline-none focus:outline-none focus:ring-0 ${active ? 'text-white bg-white/10 border border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.05)]' : 'text-neutral-400 hover:text-white hover:bg-white/5 border border-transparent'}`}>{label}</button>
-                        })}
+            <div className="w-full mb-8 border-b border-white/5 pb-6">
+                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <h2 className="text-xl font-bold text-white flex items-center gap-3"><SteamIcon className="light-section-icon w-6 h-6 text-[#58a6ff]" /> 热销折扣榜单</h2>
+                    <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+                        <div className="flex w-full sm:w-auto bg-[#121215]/80 border border-white/10 rounded-xl p-1.5">
+                            {[ {id: 'recommend', label: '综合推荐'}, {id: 'discount', label: '折扣'}, {id: 'price', label: '价格'} ].map(tab => {
+                                const active = sortType.startsWith(tab.id);
+                                const label = tab.id === 'price' ? (sortType === 'price-asc' ? '价格 ↑' : '价格 ↓') : (tab.id === 'discount' ? (sortType === 'discount-desc' ? '折扣 ↓' : '折扣 ↑') : tab.label);
+                                return <button key={tab.id} onClick={() => handleSortClick(tab.id)} className={`flex-1 sm:flex-none min-h-11 px-2 sm:px-4 py-2 text-[13px] font-bold rounded-lg transition-all duration-300 select-none outline-none focus:outline-none focus:ring-0 ${active ? 'text-white bg-white/10 border border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.05)]' : 'text-neutral-400 hover:text-white hover:bg-white/5 border border-transparent'}`}>{label}</button>
+                            })}
+                        </div>
+                        <label className={`flex items-center gap-2.5 border rounded-xl px-4 py-2 min-h-11 cursor-pointer select-none outline-none ${historyLowOnly ? 'bg-amber-500/10 border-amber-500/30' : 'bg-[#121215]/80 border-white/10'}`}>
+                            <input type="checkbox" className="sr-only" checked={historyLowOnly} onChange={(e) => {
+                                setHistoryLowOnly(e.target.checked);
+                                trackEvent('click_filter_history_low', { status: e.target.checked ? 'on' : 'off' });
+                            }} />
+                            <div className={`w-9 h-5 rounded-full relative transition-colors ${historyLowOnly ? 'bg-amber-500' : 'bg-neutral-800'}`}><div className={`absolute top-1 left-1 bg-white w-3 h-3 rounded-full transition-transform ${historyLowOnly ? 'translate-x-4' : ''}`}></div></div>
+                            <span className={`text-[13px] font-bold ${historyLowOnly ? 'text-amber-400' : 'text-neutral-400'}`}>仅看史低</span>
+                        </label>
                     </div>
-                    <label className={`flex items-center gap-2.5 border rounded-xl px-4 py-2 min-h-11 cursor-pointer select-none outline-none ${historyLowOnly ? 'bg-amber-500/10 border-amber-500/30' : 'bg-[#121215]/80 border-white/10'}`}>
-                        <input type="checkbox" className="sr-only" checked={historyLowOnly} onChange={(e) => { 
-                            setHistoryLowOnly(e.target.checked); 
-                            trackEvent('click_filter_history_low', { status: e.target.checked ? 'on' : 'off' });
-                        }} />
-                        <div className={`w-9 h-5 rounded-full relative transition-colors ${historyLowOnly ? 'bg-amber-500' : 'bg-neutral-800'}`}><div className={`absolute top-1 left-1 bg-white w-3 h-3 rounded-full transition-transform ${historyLowOnly ? 'translate-x-4' : ''}`}></div></div>
-                        <span className={`text-[13px] font-bold ${historyLowOnly ? 'text-amber-400' : 'text-neutral-400'}`}>仅看史低</span>
-                    </label>
+                </div>
+                <div className="mt-4 flex flex-wrap items-center gap-2 pb-1" role="group" aria-label="折扣游戏分类筛选">
+                    <span className="shrink-0 text-xs font-bold text-neutral-500">分类</span>
+                    {categoryOptions.map(category => {
+                        const active = categoryFilter === category.id;
+                        const count = category.id === 'all' ? categoryCounts.total : categoryCounts[category.id] || 0;
+                        if (category.id !== 'all' && count === 0) return null;
+                        return <button key={category.id} type="button" onClick={() => handleCategoryClick(category.id)} aria-pressed={active} className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${active ? 'border-[#58a6ff]/70 bg-[#58a6ff]/15 text-[#58a6ff]' : 'border-white/10 bg-white/[0.03] text-neutral-400 hover:border-white/30 hover:text-white'}`}>{category.label}<span className="ml-1 text-[10px] opacity-60">{count}</span></button>;
+                    })}
                 </div>
             </div>
         );
@@ -1689,8 +1709,9 @@
       const [dealsData, setDealsData] = useState([]);
       const [loadingFree, setLoadingFree] = useState(true);
       const [loadingDeals, setLoadingDeals] = useState(true);
-      const [sortType, setSortType] = useState('recommend'); 
+      const [sortType, setSortType] = useState('recommend');
       const [historyLowOnly, setHistoryLowOnly] = useState(false);
+      const [categoryFilter, setCategoryFilter] = useState('all');
       const [visibleCount, setVisibleCount] = useState(30);
       const [loadingMore, setLoadingMore] = useState(false);
       const loadMoreRef = useRef(null);
@@ -1708,7 +1729,7 @@
       useEffect(() => {
           setVisibleCount(30);
           setLoadingMore(false);
-      }, [activeTab, sortType, historyLowOnly]);
+      }, [activeTab, sortType, historyLowOnly, categoryFilter]);
 
       useEffect(() => {
         const fetchData = async (filename) => {
@@ -1810,30 +1831,16 @@
       }, [activeTab, dealsData.length]);
 
       const processedDeals = useMemo(() => {
-          let result = [...dealsData];
-          if (historyLowOnly) result = result.filter(d => d.discount >= 75);
-          
-          if (sortType === 'discount-desc') result.sort((a, b) => b.discount - a.discount);
-          else if (sortType === 'discount-asc') result.sort((a, b) => a.discount - b.discount);
-          else if (sortType === 'price-asc') result.sort((a, b) => parseFloat(a.finalPrice) - parseFloat(b.finalPrice));
-          else if (sortType === 'price-desc') result.sort((a, b) => parseFloat(b.finalPrice) - parseFloat(a.finalPrice));
-          else {
-              // 💡 优化后的推荐算法：综合评价数、好评率、以及全球畅销排名
-              result.sort((a, b) => {
-                  const getScore = (game) => {
-                      // 基础分：评价数量 * 好评率折算（好评率越低，惩罚越重）
-                      let score = (game.reviewCount || 0) * ((game.reviewPercent || 80) / 100);
-                      // 畅销榜加成：如果在 Steam 畅销榜前列，给予巨额加分权重
-                      if (game.globalRank && game.globalRank > 0) {
-                          score += (500000 / game.globalRank); 
-                      }
-                      return score;
-                  };
-                  return getScore(b) - getScore(a);
-              });
-          }
-          return result;
-      }, [dealsData, sortType, historyLowOnly]);
+          const filtered = DEAL_UTILS.filterDeals(dealsData, { historyLowOnly, category: categoryFilter });
+          return DEAL_UTILS.sortDeals(filtered, sortType);
+      }, [dealsData, sortType, historyLowOnly, categoryFilter]);
+
+      const dealCategoryCounts = useMemo(() => {
+          const counts = { total: dealsData.length };
+          DEAL_UTILS.CATEGORY_DEFINITIONS.forEach(category => { counts[category.id] = 0; });
+          dealsData.forEach(deal => DEAL_UTILS.getDealCategories(deal).forEach(category => { counts[category] = (counts[category] || 0) + 1; }));
+          return counts;
+      }, [dealsData]);
 
       useEffect(() => {
           const target = loadMoreRef.current;
@@ -1854,7 +1861,7 @@
               observer.disconnect();
               window.clearTimeout(timer);
           };
-      }, [activeTab, loadingDeals, visibleCount, processedDeals.length, sortType, historyLowOnly]);
+      }, [activeTab, loadingDeals, visibleCount, processedDeals.length, sortType, historyLowOnly, categoryFilter]);
 
       const getPlatformGroup = (g = {}) => {
           const p = String(g.platform || '').toLowerCase();
@@ -2014,10 +2021,10 @@
             ) : (
                 <div className="focus-section bg-white/[0.01] p-3 sm:p-10 mb-12 animate-[fadeIn_0.5s]">
                     {/* 这一行就是你不小心弄丢的菜单面板！ */}
-                    <DealsControlPanel sortType={sortType} setSortType={setSortType} historyLowOnly={historyLowOnly} setHistoryLowOnly={setHistoryLowOnly} />
+                    <DealsControlPanel sortType={sortType} setSortType={setSortType} historyLowOnly={historyLowOnly} setHistoryLowOnly={setHistoryLowOnly} categoryFilter={categoryFilter} setCategoryFilter={setCategoryFilter} categoryCounts={dealCategoryCounts} />
                     
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-8">
-                        {loadingDeals ? [...Array(8)].map((_, i) => <div key={i} className="h-64 bg-white/5 rounded-xl animate-pulse" />) : processedDeals.length > 0 ? processedDeals.slice(0, visibleCount).map(deal => <DealCard key={deal.id} deal={deal} onSteamChoice={setClaimGame} />) : <div className="col-span-full py-12 text-center text-neutral-600 italic">未找到特惠游戏</div>}
+                        {loadingDeals ? [...Array(8)].map((_, i) => <div key={i} className="h-64 bg-white/5 rounded-xl animate-pulse" />) : processedDeals.length > 0 ? processedDeals.slice(0, visibleCount).map(deal => <DealCard key={`deal-${deal.id}`} deal={deal} onSteamChoice={setClaimGame} />) : <div className="col-span-full py-12 text-center text-neutral-600 italic">未找到特惠游戏</div>}
                     </div>
                     {!loadingDeals && processedDeals.length > 0 && (
                         <div ref={loadMoreRef} className="min-h-16 flex items-center justify-center pt-6 text-sm text-neutral-400" role="status" aria-live="polite">

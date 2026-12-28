@@ -7,6 +7,7 @@ or a matching official product with a zero-price, expiring offer does.
 import html
 import json
 import re
+import sys
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
@@ -22,6 +23,19 @@ FEEDS = (
 )
 ATOM = "{http://www.w3.org/2005/Atom}"
 QUEUE_FILE = "epic_candidates.json"
+
+
+def _safe_print(message):
+    """Keep workflow logs usable on Windows consoles that cannot encode emoji."""
+    try:
+        print(message)
+    except UnicodeEncodeError:
+        stream = getattr(sys, "stdout", None)
+        if stream is not None and hasattr(stream, "buffer"):
+            stream.buffer.write((str(message) + "\n").encode("utf-8", errors="replace"))
+            stream.flush()
+        else:
+            print(str(message).encode("ascii", errors="replace").decode("ascii"))
 
 
 def utc_date(value):
@@ -92,7 +106,7 @@ def read_queue(path=QUEUE_FILE):
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         return {url: item for raw, item in data.items() if isinstance(item, dict) and (url := epic_url(raw))}
     except (OSError, ValueError, AttributeError) as exc:
-        print(f"⚠️ Epic 候选队列读取失败：{exc}")
+        _safe_print(f"⚠️ Epic 候选队列读取失败：{exc}")
         return {}
 
 
@@ -128,16 +142,16 @@ def discover_candidates(get, headers, queue=None, now=None):
                             body.feed(post.text)
                             urls.update(body.urls)
                         except Exception as exc:
-                            print(f"⚠️ Keylol Epic 正文读取失败 {post_url}: {exc}")
+                            _safe_print(f"⚠️ Keylol Epic 正文读取失败 {post_url}: {exc}")
                 for url in sorted(urls):
                     added += url not in queue
                     item = queue.setdefault(url, {"first_seen": now.isoformat()})
                     item["last_seen"] = now.isoformat()
                     item["sources"] = sorted(set(item.get("sources", [])) | {source})
                     item["posts"] = sorted(set(item.get("posts", [])) | {post_url})[-5:]
-            print(f"🧩 Epic {source}: 新增 {added} 个候选")
+            _safe_print(f"🧩 Epic {source}: 新增 {added} 个候选")
         except Exception as exc:
-            print(f"⚠️ Epic {source} 抓取失败，保留已有候选：{exc}")
+            _safe_print(f"⚠️ Epic {source} 抓取失败，保留已有候选：{exc}")
     return queue
 
 
@@ -339,6 +353,6 @@ def verify_candidates(get, headers, queue, skip_slugs=(), now=None, limit=30):
                 inactive.add(slug)
         except Exception as exc:
             candidate["last_result"] = "unavailable"
-            print(f"⚠️ Epic 官方核验失败，暂不自动发布 {slug}: {exc}")
-    print(f"🔎 Epic 社区候选 {len(queue)} 个，本轮核验 {checked} 个，通过 {len(games)} 个，已收费/过期 {len(inactive)} 个")
+            _safe_print(f"⚠️ Epic 官方核验失败，暂不自动发布 {slug}: {exc}")
+    _safe_print(f"🔎 Epic 社区候选 {len(queue)} 个，本轮核验 {checked} 个，通过 {len(games)} 个，已收费/过期 {len(inactive)} 个")
     return games, inactive
