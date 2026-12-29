@@ -1848,7 +1848,16 @@
         setActiveTab('free');
         goToTop();
       };
-      const openStoreLaunchDialog = () => {
+      const handleStoreAcceleratorClick = () => {
+        // Route by device, not viewport width: a narrow desktop still needs the PC client.
+        const mobile = navigator.userAgentData?.mobile ||
+          /Android|iPhone|iPad|iPod|HarmonyOS|OpenHarmony|Windows Phone/i.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (mobile) {
+          trackEvent('confirm_open_store_accelerator', { platform: 'mobile' });
+          window.location.href = 'etalien://et.com/acc?id=55';
+          return;
+        }
         trackEvent('open_store_accelerator_dialog');
         setShowStoreLaunchDialog(true);
       };
@@ -2124,7 +2133,7 @@
                     {/* 中心主干：一键启动 (💡 彻底抛弃 backdrop-blur 解决 Chromium 引擎在大量卡片渲染时的背景层级错乱 bug) */}
                     <button
                        type="button"
-                       onClick={openStoreLaunchDialog}
+                       onClick={handleStoreAcceleratorClick}
                        className="store-cta relative group flex items-center justify-center w-full max-w-[320px] sm:w-[220px] min-h-[50px] bg-[#1a102e] border border-[#9F70FA]/40 rounded-sm overflow-hidden transition-all duration-300 hover:bg-[#251744] hover:border-[#9F70FA] hover:shadow-[0_0_25px_rgba(159,112,250,0.3)] active:scale-95 z-20">
                         
                         <div className="relative z-10 flex items-center gap-2 font-black text-white tracking-[0.1em] text-[15px]">
