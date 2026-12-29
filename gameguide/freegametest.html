@@ -580,6 +580,12 @@
         .store-choice-action:focus-visible { outline: 2px solid #66c0f4; outline-offset: 2px; }
         .claim-dialog-overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; box-sizing: border-box; width: 100%; height: 100vh; padding: 1rem; overflow-x: hidden; overflow-y: auto; background: rgba(0,0,0,0.7); }
         .claim-dialog-panel { box-sizing: border-box; width: min(100%, 24rem); min-width: 0; max-height: calc(100vh - 2rem); margin-inline: auto; overflow-x: hidden; overflow-y: auto; overflow-wrap: anywhere; }
+        #store-launch-dialog-title {
+            /* Reserve the dialog insets and close button, then fit the title on one line. */
+            font-size: min(1.125rem, calc((100vw - 6.75rem) / 16));
+            line-height: 1.5;
+            white-space: nowrap;
+        }
         @supports (height: 100dvh) {
             .claim-dialog-overlay { height: 100dvh; }
             .claim-dialog-panel { max-height: calc(100dvh - 2rem); }
@@ -1868,22 +1874,17 @@
         goToTop();
       };
       const handleStoreAcceleratorClick = () => {
-        // Route by device, not viewport width: a narrow desktop still needs the PC client.
-        const mobile = navigator.userAgentData?.mobile ||
-          /Android|iPhone|iPad|iPod|HarmonyOS|OpenHarmony|Windows Phone/i.test(navigator.userAgent) ||
-          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        if (mobile) {
-          trackEvent('confirm_open_store_accelerator', { platform: 'mobile' });
-          window.location.href = 'etalien://et.com/acc?id=55';
-          return;
-        }
         trackEvent('open_store_accelerator_dialog');
         setShowStoreLaunchDialog(true);
       };
       const launchStoreAccelerator = () => {
-        trackEvent('confirm_open_store_accelerator');
+        // Route by device, not viewport width: a narrow desktop still needs the PC client.
+        const mobile = navigator.userAgentData?.mobile ||
+          /Android|iPhone|iPad|iPod|HarmonyOS|OpenHarmony|Windows Phone/i.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        trackEvent('confirm_open_store_accelerator', mobile ? { platform: 'mobile' } : {});
         setShowStoreLaunchDialog(false);
-        window.location.href = 'etalien://et.com';
+        window.location.href = mobile ? 'etalien://et.com/acc?id=55' : 'etalien://et.com';
       };
       const goToDownloadPage = () => {
         trackEvent('confirm_download_accelerator');
@@ -2349,7 +2350,7 @@
                     onClick={(event) => event.stopPropagation()}
                 >
                     <button type="button" onClick={() => setShowStoreLaunchDialog(false)} aria-label="关闭弹窗" className="absolute top-2 right-2 flex h-11 w-11 items-center justify-center text-2xl text-neutral-400 hover:text-white"><span aria-hidden="true">×</span></button>
-                    <h2 id="store-launch-dialog-title" className="pr-10 text-lg sm:text-xl font-black text-white">是否已安装外星仔加速器客户端？</h2>
+                    <h2 id="store-launch-dialog-title" className="pr-10 font-black text-white">是否已安装 外星仔加速器 客户端？</h2>
                     <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <button
                             type="button"

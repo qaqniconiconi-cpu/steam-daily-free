@@ -6,6 +6,8 @@ const vm = require('node:vm');
 // Exercise the actual inline handlers without opening an installed client.
 function checkPage(html) {
   assert.match(html, /onClick=\{handleStoreAcceleratorClick\}[^>]*className="store-cta/);
+  assert.match(html, /onClick=\{launchStoreAccelerator\}[^>]*>\s*已下载，打开客户端/);
+  assert.match(html, /id="store-launch-dialog-title"[^>]*>是否已安装 外星仔加速器 客户端？</);
   const handlers = html.match(/const handleStoreAcceleratorClick = [\s\S]+?(?=const goToDownloadPage = )/)[0];
   for (const [navigator, mobile] of [
     [{ userAgent: 'Mozilla/5.0 (Linux; Android 14) Mobile Safari/537.36' }, true],
@@ -24,11 +26,10 @@ function checkPage(html) {
         trackEvent() {}, setShowStoreLaunchDialog(value) { calls.push(value); },
       });
     handleStoreAcceleratorClick();
-    assert.deepEqual(calls, mobile ? ['etalien://et.com/acc?id=55'] : [true], navigator.userAgent);
-    if (!mobile) {
-      launchStoreAccelerator();
-      assert.deepEqual(calls, [true, false, 'etalien://et.com']);
-    }
+    assert.deepEqual(calls, [true], 'First click only opens the dialog: ' + navigator.userAgent);
+    launchStoreAccelerator();
+    const target = mobile ? 'etalien://et.com/acc?id=55' : 'etalien://et.com';
+    assert.deepEqual(calls, [true, false, target], navigator.userAgent);
   }
 }
 for (const page of process.argv.length > 2 ? process.argv.slice(2) : ['xijiayi', 'freegametest'].map(x => path.join(__dirname, '../gameguide', x + '.html'))) {
