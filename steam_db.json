@@ -84,7 +84,7 @@
     "status": "invalid"
   },
   "2841140": {
-    "status": "valid",
+    "status": "expired",
     "type": "100_off",
     "details": {
       "steam_id": "2841140",
@@ -2030,7 +2030,7 @@
     }
   },
   "5665770": {
-    "status": "valid",
+    "status": "expired",
     "type": "100_off",
     "details": {
       "steam_id": "5665770",
