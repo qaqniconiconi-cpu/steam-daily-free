@@ -2208,5 +2208,23 @@
   },
   "3538100": {
     "status": "invalid"
+  },
+  "4777880": {
+    "status": "valid",
+    "type": "to_paid",
+    "details": {
+      "steam_id": "4777880",
+      "zh_title": "Deep Drift Signal Below",
+      "thumbnail": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4777880/c7c049b19b6fa5e5b41740b44d2bda50ea511d5b/header.jpg?t=1798022186",
+      "short_description": "1月15日转付费",
+      "end_date": "2027-01-14T16:00:00Z",
+      "platform": "Steam",
+      "original_price": "",
+      "title_url": "https://store.steampowered.com/app/4777880/",
+      "button_url": "",
+      "sort_order": "",
+      "type": "to_paid",
+      "_is_forced": true
+    }
   }
 }
