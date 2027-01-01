@@ -1,38 +1,19 @@
 add:
-  - link: "https://store.steampowered.com/app/2841140/"
-    name: "潜水员戴夫：哥斯拉内容包（免费 DLC）"
-    type: "100_off"
-    platform: "steam"
-    desc: "限时免费 DLC，需《潜水员戴夫》本体。官方注明供应至 2026 年 12 月 31 日，未公布精确时刻；领取后下架仍可游玩。"
-    end_date: "2026-12-30T16:00:00Z"
-    thumbnail: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2841140/header.jpg?t=1789455727"
-    is_dlc: true
-
-  - link: "https://store.steampowered.com/app/5665770/"
-    name: "3on3 FreeStyle：10 周年纪念包（免费 DLC）"
-    type: "100_off"
-    platform: "steam"
-    desc: "免费 DLC，需《3on3 FreeStyle: Rebound》本体，含纪念球衣、护腕和球鞋。国区商店不可用，请先确认账号地区可访问。"
-    end_date: "2026-12-30T07:59:00Z"
-    thumbnail: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5665770/105fe8fb3c4f5649cd0fcc23f3bde88035677984/header.jpg?t=1796266416"
-    is_dlc: true
-
-  - link: "https://store.epicgames.com/p/arknightsendfield-holiday-sale-983d83"
-    name: "明日方舟：终末地限时礼包（免费 DLC）"
+  - link: "https://store.epicgames.com/p/together-after-dark-fa0ce0"
+    name: "Together After Dark"
     type: "100_off"
     platform: "epic"
-    desc: "Epic 限时免费附加内容，需《明日方舟：终末地》本体；含折金票×10000、中级作战记录×10、武器检查套组×10。"
-    end_date: "2027-01-10T16:00:00Z"
-    thumbnail: "https://cdn1.epicgames.com/spt-assets/3dc91103cd1b492c8ce095fea4e07c5f/arknightsendfield-1giur.jpg"
-    is_dlc: true
+    desc: "Epic 限时免费，领取后永久保留。"
+    end_date: "2027-01-02T03:03:00Z"
+    thumbnail: "https://www.gamerpower.com/offers/1b/69cafab460c8e.jpg"
 
-  - link: "https://store.epicgames.com/p/bunnyhop-a179fb"
-    name: "Bunnyhop"
+  - link: "https://store.epicgames.com/p/two-skateboards-driving-simulator-c0ea1f"
+    name: "Two Skateboards Driving Simulator"
     type: "100_off"
     platform: "epic"
-    desc: "Epic 限时免费，领取后永久保留；可爱温馨的横版冒险，收集食物并帮助兔子伙伴。"
-    end_date: "2026-12-31T22:00:00Z"
-    thumbnail: "https://cdn1.epicgames.com/spt-assets/e28462dbf32e4750b6e0682e49435c2c/bunnyhop-9csw8.png?resize=1&w=1280&h=720&quality=medium"
+    desc: "Epic 限时免费，领取后永久保留。"
+    end_date: "2027-01-10T23:00:00Z"
+    thumbnail: "https://www.gamerpower.com/offers/1b/6b319c067c7f1.jpg"
 
   - link: "https://store.epicgames.com/p/courier-of-the-dead-a4dcd9"
     name: "亡灵信使（Courier of the Dead）"
@@ -42,14 +23,42 @@ add:
     end_date: "2027-01-03T23:00:00Z"
     thumbnail: "https://cdn1.epicgames.com/spt-assets/d7fd6e5b2a3d47afb250e5ae7028105e/courier-of-the-dead-19k5w.png?resize=1&w=1280&h=720&quality=medium"
 
-  - link: "https://store.steampowered.com/app/2640720/HideNProp/"
-    name: "HideNProp"
+  - link: "https://store.epicgames.com/p/pinlody-midnight-gold-0befd9"
+    name: "PInlody Midnight Gold"
+    type: "100_off"
+    platform: "epic"
+    desc: "Epic 限时免费，领取后永久保留；2D 音乐街机弹珠游戏，部分地区因分级限制可能无法访问。"
+    end_date: "2027-01-09T01:28:00Z"
+    original_price: "$4.99"
+    thumbnail: "https://www.gamerpower.com/offers/1/6b1a077733ee3.jpg"
+
+  - link: "https://store.epicgames.com/p/wondering-heart-411758"
+    name: "Wondering Heart"
+    type: "100_off"
+    platform: "epic"
+    desc: "Epic 限时免费，领取后永久保留；2D 休闲拼图游戏，包含 21 个手绘风格插画场景。"
+    end_date: "2027-01-09T01:28:00Z"
+    original_price: "$4.99"
+    thumbnail: "https://www.gamerpower.com/offers/1/6b1a056d75138.jpg"
+
+  # Date only; editorial cutoff at Beijing midnight.
+  - link: "https://store.steampowered.com/app/4777880/"
+    name: "Deep Drift Signal Below"
     type: "to_paid"
     platform: "steam"
-    desc: "12月19日转付费；Steam 页面显示当前免费，官方活动提示 12 月 19 日起调整为付费。"
-    conversion_date: "2026-12-19"
-    end_date: "2026-12-18T16:00:00Z"
-    thumbnail: "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2640720/capsule_616x353.jpg?t=1796936539"
+    desc: "1月15日转付费"
+    conversion_date: "2027-01-15"
+    end_date: "2027-01-14T16:00:00Z"
+    thumbnail: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4777880/c7c049b19b6fa5e5b41740b44d2bda50ea511d5b/header.jpg?t=1798022186"
+
+  - link: "https://store.epicgames.com/p/arknightsendfield-holiday-sale-983d83"
+    name: "明日方舟：终末地限时礼包（免费 DLC）"
+    type: "100_off"
+    platform: "epic"
+    desc: "Epic 限时免费附加内容，需《明日方舟：终末地》本体；含折金票×10000、中级作战记录×10、武器检查套组×10。"
+    end_date: "2027-01-10T16:00:00Z"
+    thumbnail: "https://cdn1.epicgames.com/spt-assets/3dc91103cd1b492c8ce095fea4e07c5f/arknightsendfield-1giur.jpg"
+    is_dlc: true
 
   - link: "https://store.steampowered.com/app/4680240/"
     name: "模拟火车世界 7：Metrolink 节日列车包（免费 DLC）"
@@ -71,25 +80,6 @@ add:
     thumbnail: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/222621/header.jpg?t=1796406978"
     is_dlc: true
 
-  - link: "https://store.epicgames.com/p/pinlody-midnight-gold-0befd9"
-    name: "PInlody Midnight Gold"
-    type: "100_off"
-    platform: "epic"
-    desc: "Epic 限时免费，领取后永久保留；2D 音乐街机弹珠游戏，部分地区因分级限制可能无法访问。"
-    end_date: "2027-01-09T01:28:00Z"
-    original_price: "$4.99"
-    thumbnail: "https://www.gamerpower.com/offers/1/6b1a077733ee3.jpg"
-
-  - link: "https://store.epicgames.com/p/wondering-heart-411758"
-    name: "Wondering Heart"
-    type: "100_off"
-    platform: "epic"
-    desc: "Epic 限时免费，领取后永久保留；2D 休闲拼图游戏，包含 21 个手绘风格插画场景。"
-    end_date: "2027-01-09T01:28:00Z"
-    original_price: "$4.99"
-    thumbnail: "https://www.gamerpower.com/offers/1/6b1a056d75138.jpg"
-
-  # Mystery game remains an upcoming teaser until Epic reveals the product.
 disable:
   - "640700"
   - "3144950"
